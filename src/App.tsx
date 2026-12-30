@@ -331,7 +331,7 @@ export function App() {
           />
         </div>
 
-        {/* Lightweight Recent Checks strip */}
+        {/* Tidy single-row Recent Checks strip */}
         <AnimatePresence initial={false}>
           {recentChecks.length > 0 && (
             <motion.div
@@ -339,34 +339,36 @@ export function App() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.16 }}
-              className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-4 dark:border-slate-800"
+              className="mt-5 flex items-center gap-2 border-t border-slate-200 pt-4 dark:border-slate-800"
             >
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
                 <Clock className="h-3.5 w-3.5 text-slate-600 dark:text-slate-400" />
                 Recent:
               </span>
-              {recentChecks.map((item) => (
-                <button
-                  key={item.value}
-                  type="button"
-                  onClick={() => handleSelectRecent(item.value)}
-                  className="inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 transition-colors hover:border-brand-500 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-700 dark:bg-[#111827] dark:text-slate-200 dark:hover:border-brand-400 dark:hover:text-brand-200 dark:focus-visible:outline-brand-400"
-                >
-                  <span className="truncate font-mono font-medium">
-                    {item.value}
-                  </span>
-                  {item.meta && (
-                    <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                      {item.meta}
+              <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {recentChecks.map((item) => (
+                  <button
+                    key={item.value}
+                    type="button"
+                    onClick={() => handleSelectRecent(item.value)}
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 transition-colors hover:border-brand-500 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-700 dark:bg-[#111827] dark:text-slate-200 dark:hover:border-brand-400 dark:hover:text-brand-200 dark:focus-visible:outline-brand-400"
+                  >
+                    <span className="font-mono font-medium whitespace-nowrap">
+                      {item.value}
                     </span>
-                  )}
-                </button>
-              ))}
+                    {item.meta && (
+                      <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                        {item.meta}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
               <button
                 type="button"
                 onClick={handleClearRecent}
                 aria-label="Clear recent checks"
-                className="ml-auto inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200/70 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:outline-brand-400"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200/70 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:outline-brand-400"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 Clear
@@ -412,16 +414,16 @@ export function App() {
       {/* Single clean footer strip with bordered DISCLAIMER box */}
       <footer className="relative z-10 border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0B0F19]">
         <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6">
-          <div className="flex items-start gap-3 rounded-xl border border-slate-300 bg-slate-50/70 px-4 py-3 text-xs leading-relaxed text-slate-700 dark:border-slate-700 dark:bg-[#111827] dark:text-slate-300">
+          <div className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50/85 px-4 py-3.5 text-xs leading-relaxed text-amber-950 shadow-xs dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-100">
             <Info
               aria-hidden="true"
-              className="mt-0.5 h-4 w-4 shrink-0 text-slate-600 dark:text-slate-400"
+              className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400"
             />
             <p>
-              <strong className="font-semibold text-slate-900 dark:text-white">
+              <strong className="font-bold tracking-wide text-amber-950 dark:text-amber-200">
                 DISCLAIMER:
               </strong>{' '}
-              Syntax verified locally in your browser; no data leaves your device. Check MCA21 for live filing or strike-off status.
+              This tool validates code format locally in your browser—no data leaves your device. It does not check live MCA21 filing, active, or strike-off status.
             </p>
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">

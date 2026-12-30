@@ -90,6 +90,18 @@ describe('parseIdentifier — valid CINs', () => {
       ['DD', 'Daman and Diu'],
     ] as const;
 
+    const res = parseIdentifier('L17110MH1973PLC019786', REF_YEAR);
+    expect(res.status).toBe('valid_cin');
+    if (res.status === 'valid_cin') {
+      expect(res.segments[2].note).toContain('state only');
+    }
+
+    const tnRes = parseIdentifier('U72900TN2020PTC012345', REF_YEAR);
+    expect(tnRes.status).toBe('valid_cin');
+    if (tnRes.status === 'valid_cin') {
+      expect(tnRes.segments[2].note).toContain('state only');
+    }
+
     for (const [code, expectedName] of codes) {
       const res = parseIdentifier(`U72900${code}2020PTC012345`, REF_YEAR);
       expect(res.status).toBe('valid_cin');
@@ -110,9 +122,9 @@ describe('parseIdentifier — valid CINs', () => {
     const itRes = parseIdentifier('U72900KA2015PTC082345', REF_YEAR);
     expect(itRes.status).toBe('valid_cin');
     if (itRes.status === 'valid_cin') {
-      expect(itRes.segments[1].decoded).toBe('Computer & IT Services (NIC 2004) / R&D');
+      expect(itRes.segments[1].decoded).toBe('IT, Computer Services & R&D');
       expect(itRes.segments[1].meta).toBe('NIC 72');
-      expect(itRes.segments[1].note).toContain('2-digit NIC division 72');
+      expect(itRes.segments[1].note).toContain('division 72');
     }
 
     const finRes = parseIdentifier('U65990MH2020PTC012345', REF_YEAR);

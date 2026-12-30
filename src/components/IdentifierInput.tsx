@@ -1,7 +1,33 @@
-import { Search, X } from 'lucide-react';
+import {
+  AlertCircle,
+  Building2,
+  FileText,
+  Landmark,
+  Search,
+  X,
+} from 'lucide-react';
 import type { FormEvent, RefObject } from 'react';
 import { CIN_EXPECTED_LENGTH, SAMPLE_IDENTIFIERS } from '../lib/cinData';
 import type { SampleIdentifier } from '../types/identifier';
+
+function renderSampleIcon(sample: SampleIdentifier) {
+  const cls =
+    sample.variant === 'valid'
+      ? 'h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-slate-400'
+      : 'h-3.5 w-3.5 shrink-0 text-rose-600 dark:text-rose-400';
+
+  switch (sample.id) {
+    case 'listed-cin':
+      return <Landmark aria-hidden="true" className={cls} />;
+    case 'unlisted-cin':
+      return <Building2 aria-hidden="true" className={cls} />;
+    case 'valid-llpin':
+      return <FileText aria-hidden="true" className={cls} />;
+    case 'wrong-state':
+    default:
+      return <AlertCircle aria-hidden="true" className={cls} />;
+  }
+}
 
 interface IdentifierInputProps {
   inputRef: RefObject<HTMLInputElement | null>;
@@ -143,14 +169,7 @@ export function IdentifierInput({
                     : 'border-slate-300 bg-white text-slate-800 hover:border-rose-500 hover:bg-rose-50/60 hover:text-rose-800 dark:border-slate-700 dark:bg-[#111827] dark:text-slate-200 dark:hover:border-rose-400 dark:hover:bg-rose-500/10 dark:hover:text-rose-200'
               }`}
             >
-              <span
-                aria-hidden="true"
-                className={`h-2 w-2 rounded-full ${
-                  sample.variant === 'valid'
-                    ? 'bg-emerald-600 dark:bg-emerald-400'
-                    : 'bg-rose-600 dark:bg-rose-400'
-                }`}
-              />
+              {renderSampleIcon(sample)}
               {sample.label}
             </button>
           );

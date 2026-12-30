@@ -1,4 +1,10 @@
-import { Check, CheckCircle2, Copy, RotateCcw } from 'lucide-react';
+import {
+  Check,
+  CheckCircle2,
+  ClipboardList,
+  Copy,
+  RotateCcw,
+} from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState } from 'react';
 import type {
@@ -10,6 +16,46 @@ import type {
 interface ResultCardProps {
   result: ValidCinResult | ValidLlpinResult;
   onCheckAnother: () => void;
+}
+
+function buildPlainTextSummary(
+  result: ValidCinResult | ValidLlpinResult
+): string {
+  if (result.status === 'valid_llpin') {
+    return [
+      `LLPIN: ${result.normalized}`,
+      'Status: Valid Format (LLPIN)',
+      `Alphabetical Prefix: ${result.prefix}`,
+      `Numeric Serial: ${result.digits}`,
+      'Note: Format check only; verify live status on MCA21.',
+    ].join('\n');
+  }
+
+  const getSeg = (key: CinSegmentKey) =>
+    result.segments.find((s) => s.key === key);
+
+  const listing = getSeg('listingStatus');
+  const nic = getSeg('nicCode');
+  const state = getSeg('stateCode');
+  const year = getSeg('incorporationYear');
+  const type = getSeg('companyType');
+  const reg = getSeg('registrationNumber');
+
+  return [
+    `CIN: ${result.normalized}`,
+    'Status: Valid Format (CIN)',
+    listing ? `Listing Status: ${listing.decoded} (${listing.value})` : '',
+    nic ? `Industry Sector: ${nic.decoded} (${nic.value})` : '',
+    state ? `State / UT: ${state.decoded} (${state.value})` : '',
+    year
+      ? `Incorporation Year: ${year.decoded}${year.meta ? ` (${year.meta})` : ''}`
+      : '',
+    type ? `Company Type: ${type.decoded} (${type.value})` : '',
+    reg ? `Registration Number: ${reg.value}` : '',
+    'Note: Format check only; verify live status on MCA21.',
+  ]
+    .filter(Boolean)
+    .join('\n');
 }
 
 async function copyText(text: string): Promise<boolean> {
@@ -39,14 +85,23 @@ async function copyText(text: string): Promise<boolean> {
 }
 
 export function ResultCard({ result, onCheckAnother }: ResultCardProps) {
-  const [copied, setCopied] = useState(false);
+  const [copiedCode, setCopiedCode] = useState(false);
+  const [copiedSummary, setCopiedSummary] = useState(false);
   const [activeSegment, setActiveSegment] = useState<CinSegmentKey | null>(null);
 
-  const handleCopy = async () => {
+  const handleCopyCode = async () => {
     const ok = await copyText(result.normalized);
     if (ok) {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      setCopiedCode(true);
+      window.setTimeout(() => setCopiedCode(false), 1800);
+    }
+  };
+
+  const handleCopySummary = async () => {
+    const ok = await copyText(buildPlainTextSummary(result));
+    if (ok) {
+      setCopiedSummary(true);
+      window.setTimeout(() => setCopiedSummary(false), 1800);
     }
   };
 
@@ -70,10 +125,10 @@ export function ResultCard({ result, onCheckAnother }: ResultCardProps) {
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 dark:border-emerald-700/70 dark:bg-emerald-950/60 dark:text-emerald-300">
             <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-            {isCin ? 'Valid CIN' : 'Valid LLPIN'}
+            Valid Format
           </span>
           <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
-            {isCin ? '6-segment MCA format' : 'MCA XXX-XXXX format'}
+            {isCin ? 'CIN · 6-segment structure' : 'LLPIN · XXX-XXXX structure'}
           </span>
           {result.wasTrimmedOrUppercased && (
             <span className="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
@@ -82,23 +137,43 @@ export function ResultCard({ result, onCheckAnother }: ResultCardProps) {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={handleCopy}
-          className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 self-start rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:self-auto dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-500 dark:hover:bg-slate-700 dark:focus-visible:outline-brand-400"
-        >
-          {copied ? (
-            <>
-              <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-              Copied
-            </>
-          ) : (
-            <>
-              <Copy className="h-3.5 w-3.5 text-slate-600 dark:text-slate-300" />
-              Copy Code
-            </>
-          )}
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={handleCopyCode}
+            className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-500 dark:hover:bg-slate-700 dark:focus-visible:outline-brand-400"
+          >
+            {copiedCode ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                Copied
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5 text-slate-600 dark:text-slate-300" />
+                Copy Code
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleCopySummary}
+            className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 transition-colors hover:border-brand-500 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-brand-400 dark:hover:bg-brand-600/20 dark:hover:text-brand-200 dark:focus-visible:outline-brand-400"
+          >
+            {copiedSummary ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                Summary Copied
+              </>
+            ) : (
+              <>
+                <ClipboardList className="h-3.5 w-3.5 text-slate-600 dark:text-slate-300" />
+                Copy Summary
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
       <div className="px-4 py-5 sm:px-6 sm:py-6">

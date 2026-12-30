@@ -291,7 +291,7 @@ function parseCinCandidate(
       decoded: sectorName ?? `Division ${division}`,
       meta: `NIC ${division}`,
       note: sectorName
-        ? `Based on 2-digit NIC division ${division} (NIC 2004/2008).`
+        ? `Official industry classification (division ${division}).`
         : '5-digit code valid; division not in quick sector lookup.',
       start: 1,
       end: 6,
@@ -329,7 +329,7 @@ function parseCinCandidate(
       shortLabel: 'State',
       value: stateVal,
       decoded: stateEntry.name,
-      description: 'Jurisdiction of the Registrar of Companies (RoC).',
+      description: 'Jurisdiction of the Registrar of Companies.',
       note: stateEntry.note,
       start: 6,
       end: 8,
@@ -439,7 +439,7 @@ function parseCinCandidate(
         value: yearVal,
         decoded: yearVal,
         meta: ageLabel,
-        description: `Valid range ${MIN_INCORPORATION_YEAR}–${referenceYear}.`,
+        description: 'Year the entity was formally incorporated.',
         start: 8,
         end: 12,
         valid: true,
@@ -492,7 +492,7 @@ function parseCinCandidate(
       shortLabel: 'Reg. No.',
       value: regVal,
       decoded: regVal,
-      description: '6-digit sequential registration number assigned by the RoC.',
+      description: '6-digit sequential registration number assigned by the Registrar of Companies.',
       start: 15,
       end: 21,
       valid: true,
