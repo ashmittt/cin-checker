@@ -51,12 +51,12 @@ html.dark body {
     linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
   background-size: 40px 40px;
   -webkit-mask-image: radial-gradient(
-    ellipse 85% 70% at 50% 0%,
+    ellipse 85% 75% at 50% 0%,
     #000 35%,
     transparent 100%
   );
   mask-image: radial-gradient(
-    ellipse 85% 70% at 50% 0%,
+    ellipse 85% 75% at 50% 0%,
     #000 35%,
     transparent 100%
   );
@@ -72,7 +72,7 @@ html.dark .bg-hairline-grid {
 .bg-ambient-wash {
   background: radial-gradient(
     ellipse 80% 55% at 50% 0%,
-    rgba(139, 70, 181, 0.065) 0%,
+    rgba(139, 70, 181, 0.075) 0%,
     rgba(99, 102, 241, 0.03) 34%,
     transparent 65%
   );
@@ -81,18 +81,39 @@ html.dark .bg-hairline-grid {
 html.dark .bg-ambient-wash {
   background: radial-gradient(
     ellipse 80% 55% at 50% 0%,
-    rgba(139, 70, 181, 0.14) 0%,
+    rgba(139, 70, 181, 0.16) 0%,
     rgba(99, 102, 241, 0.05) 32%,
     transparent 60%
   );
 }
 
-/* Desktop-only cursor-following subtle hairline grid highlight */
+/* Desktop-only cursor-following subtle hairline grid highlight & radial sheen */
+.bg-cursor-sheen,
 .bg-hairline-grid-lit {
   display: none;
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .bg-cursor-sheen {
+    display: block;
+    background: radial-gradient(
+      420px circle at var(--mouse-x, 50%) var(--mouse-y, 30%),
+      rgba(139, 70, 181, 0.065),
+      rgba(99, 102, 241, 0.02) 44%,
+      transparent 72%
+    );
+    opacity: var(--cursor-active, 0);
+    transition: opacity 280ms ease;
+  }
+
+  html.dark .bg-cursor-sheen {
+    background: radial-gradient(
+      440px circle at var(--mouse-x, 50%) var(--mouse-y, 30%),
+      rgba(155, 82, 193, 0.11),
+      rgba(99, 102, 241, 0.04) 44%,
+      transparent 72%
+    );
+  }
   .bg-hairline-grid-lit {
     display: block;
     background-image:

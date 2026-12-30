@@ -1,7 +1,8 @@
 import { AlertCircle, CheckCircle2, Equal, RotateCcw, XCircle } from 'lucide-react';
 import { motion } from 'motion/react';
-import type { FormEvent } from 'react';
-import { useState } from 'react';
+import type { FormEvent, PointerEvent } from 'react';
+import { useEffect, useState } from 'react';
+import { COMPARE_SAMPLE_PAIRS, pickRandomPair } from '../lib/cinData';
 import { parseIdentifier } from '../lib/cinParser';
 import type {
   CinSegmentKey,
@@ -91,8 +92,21 @@ function StatusPill({ result }: { result: IdentifierResult }) {
   return (
     <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:border-emerald-700/70 dark:bg-emerald-950/60 dark:text-emerald-300">
       <CheckCircle2 className="h-3 w-3 shrink-0" />
-      {result.status === 'valid_cin' ? 'Valid CIN' : 'Valid LLPIN'}
+      Valid Format
     </span>
+  );
+}
+
+function updateCardSpotlight(event: PointerEvent<HTMLElement>) {
+  if (event.pointerType !== 'mouse') return;
+  const rect = event.currentTarget.getBoundingClientRect();
+  event.currentTarget.style.setProperty(
+    '--card-x',
+    `${event.clientX - rect.left}px`
+  );
+  event.currentTarget.style.setProperty(
+    '--card-y',
+    `${event.clientY - rect.top}px`
   );
 }
 
@@ -106,10 +120,19 @@ function formatHeaderCode(result: IdentifierResult): string {
 export function CompareView() {
   const [leftInput, setLeftInput] = useState('');
   const [rightInput, setRightInput] = useState('');
+  const [readyPulseKey, setReadyPulseKey] = useState(0);
+  const [isReadyPulsing, setIsReadyPulsing] = useState(false);
   const [comparison, setComparison] = useState<{
     left: IdentifierResult;
     right: IdentifierResult;
   } | null>(null);
+
+  useEffect(() => {
+    if (readyPulseKey === 0) return;
+    setIsReadyPulsing(false);
+    const id = window.requestAnimationFrame(() => setIsReadyPulsing(true));
+    return () => window.cancelAnimationFrame(id);
+  }, [readyPulseKey]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -126,14 +149,11 @@ export function CompareView() {
   };
 
   const handleFillSamplePair = () => {
-    const a = 'L17110MH1973PLC019786';
-    const b = 'U62013MH2023PTC411571';
-    setLeftInput(a);
-    setRightInput(b);
-    setComparison({
-      left: parseIdentifier(a),
-      right: parseIdentifier(b),
-    });
+    const pair = pickRandomPair(COMPARE_SAMPLE_PAIRS, leftInput, rightInput);
+    setLeftInput(pair.a);
+    setRightInput(pair.b);
+    setComparison(null);
+    setReadyPulseKey((k) => k + 1);
   };
 
   const canShowSegmentTable =
@@ -216,7 +236,10 @@ export function CompareView() {
             )}
             <button
               type="submit"
-              className="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-700 active:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:bg-brand-500 dark:hover:bg-brand-400 dark:active:bg-brand-600 dark:focus-visible:outline-brand-400"
+              onAnimationEnd={() => setIsReadyPulsing(false)}
+              className={`inline-flex h-10 cursor-pointer items-center justify-center rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-700 active:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:bg-brand-500 dark:hover:bg-brand-400 dark:active:bg-brand-600 dark:focus-visible:outline-brand-400 ${
+                isReadyPulsing ? 'check-btn-pulse' : ''
+              }`}
             >
               Compare Codes
             </button>
@@ -229,7 +252,8 @@ export function CompareView() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="print-card overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm dark:border-slate-700 dark:bg-[#111827]"
+          onPointerMove={updateCardSpotlight}
+          className="spotlight-card print-card overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm dark:border-slate-700 dark:bg-[#111827]"
         >
           {/* Header with both codes & statuses */}
           <div className="grid grid-cols-1 gap-3 border-b border-slate-200 px-4 py-4 sm:grid-cols-2 sm:px-6 dark:border-slate-800">

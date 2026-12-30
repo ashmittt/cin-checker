@@ -374,6 +374,7 @@ export function App() {
       >
         <div className="bg-ambient-wash absolute inset-0" />
         <div className="bg-hairline-grid absolute inset-0" />
+        <div className="bg-cursor-sheen absolute inset-0" />
         <div className="bg-hairline-grid-lit absolute inset-0" />
       </div>
 
@@ -441,7 +442,7 @@ export function App() {
               <span className="text-brand-600 dark:text-brand-400">Checker.</span>
             </h1>
             <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-slate-700 sm:text-[15px] dark:text-slate-300">
-              Decode Indian CINs and LLPINs locally—built for CAs, lawyers, and founders.
+              Validate syntax and decode every segment of Indian CINs and LLPINs—instantly in your browser.
             </p>
           </div>
 

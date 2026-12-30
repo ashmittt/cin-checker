@@ -371,6 +371,44 @@ export const ERROR_SAMPLE_IDENTIFIERS: SampleIdentifier[] = [
   },
 ];
 
+export interface CompareSamplePair {
+  a: string;
+  b: string;
+}
+
+export const COMPARE_SAMPLE_PAIRS: CompareSamplePair[] = [
+  // Listed vs Unlisted (same state: MH)
+  { a: 'L17110MH1973PLC019786', b: 'U62013MH2023PTC411571' },
+  // Two different states & industries (KA Healthcare vs GJ Chemicals)
+  { a: 'L85110KA1981PLC013115', b: 'L24100GJ2004PLC044219' },
+  // PTC vs OPC (same state: DL)
+  { a: 'U74999DL2021OPC381204', b: 'L64200DL1988PLC031050' },
+  // Telangana legacy TS vs current TG code
+  { a: 'U85300TS2019NPL134562', b: 'U65990TG2022FTC164209' },
+  // Valid CIN vs common company-type typo (PVT)
+  { a: 'U62013MH2023PTC411571', b: 'U62013MH2023PVT411571' },
+  // Valid CIN vs Valid LLPIN
+  { a: 'L29100TN1995PLC032418', b: 'AAA-1234' },
+];
+
+export function pickRandomPair(
+  pool: readonly CompareSamplePair[],
+  currentA: string,
+  currentB: string
+): CompareSamplePair {
+  if (pool.length === 0) return { a: '', b: '' };
+  if (pool.length === 1) return pool[0];
+
+  const normA = currentA.trim().toUpperCase();
+  const normB = currentB.trim().toUpperCase();
+  const candidates = pool.filter(
+    (p) =>
+      p.a.trim().toUpperCase() !== normA || p.b.trim().toUpperCase() !== normB
+  );
+  const source = candidates.length > 0 ? candidates : pool;
+  return source[Math.floor(Math.random() * source.length)];
+}
+
 /**
  * Picks a random sample from `pool`, avoiding `currentValue` back-to-back
  * whenever the pool contains more than one distinct option.
