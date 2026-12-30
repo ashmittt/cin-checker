@@ -124,7 +124,7 @@ export function App() {
     const handlePointerMove = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse') return;
       lastX = event.clientX;
-      lastY = event.clientY + window.scrollY;
+      lastY = event.clientY;
       if (frameId === null) {
         frameId = window.requestAnimationFrame(flushPosition);
       }
@@ -306,17 +306,16 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="relative flex min-h-screen flex-col bg-[#F8FAFC] text-slate-900 dark:bg-[#0B0F19] dark:text-slate-100">
-      {/* Subtle FileSure multi-stop ambient wash, + grid & desktop cursor spotlight */}
+    <div className="relative flex min-h-screen flex-col text-slate-900 dark:text-slate-100">
+      {/* Full-viewport 1px hairline grid, calm top wash & desktop cursor highlight */}
       <div
         ref={heroLayerRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[480px] overflow-hidden"
+        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
       >
-        <div className="hero-ambient-wash absolute inset-0" />
-        <div className="hero-plus-grid absolute inset-0" />
-        <div className="hero-cursor-sheen absolute inset-0" />
-        <div className="hero-plus-grid-lit absolute inset-0" />
+        <div className="bg-ambient-wash absolute inset-0" />
+        <div className="bg-hairline-grid absolute inset-0" />
+        <div className="bg-hairline-grid-lit absolute inset-0" />
       </div>
 
       {/* Minimal authoritative top bar */}
@@ -490,7 +489,7 @@ export function App() {
       </main>
 
       {/* Single clean footer strip with bordered DISCLAIMER box */}
-      <footer className="relative z-10 border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0B0F19]">
+      <footer className="relative z-10 border-t border-slate-200/80 bg-white/85 backdrop-blur-xs dark:border-slate-800/80 dark:bg-[#0B0F19]/85">
         <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6">
           <div className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50/85 px-4 py-3.5 text-xs leading-relaxed text-amber-950 shadow-xs dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-100">
             <Info
