@@ -15,6 +15,7 @@ export interface CinSegmentInfo {
   value: string;
   decoded: string;
   description?: string;
+  meta?: string;
   note?: string;
   start: number;
   end: number;

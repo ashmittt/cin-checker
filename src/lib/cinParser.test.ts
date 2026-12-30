@@ -30,6 +30,8 @@ describe('parseIdentifier — valid CINs', () => {
     expect(result.segments[1]).toMatchObject({
       key: 'nicCode',
       value: '17110',
+      decoded: 'Textiles & Textile Products',
+      meta: 'NIC 17',
       valid: true,
     });
     expect(result.segments[2]).toMatchObject({
@@ -42,6 +44,7 @@ describe('parseIdentifier — valid CINs', () => {
       key: 'incorporationYear',
       value: '1973',
       decoded: '1973',
+      meta: '~53 yrs old',
       valid: true,
     });
     expect(result.segments[4]).toMatchObject({
@@ -100,6 +103,50 @@ describe('parseIdentifier — valid CINs', () => {
     for (const code of COMPANY_TYPE_CODES) {
       const res = parseIdentifier(`U72900MH2020${code}012345`, REF_YEAR);
       expect(res.status).toBe('valid_cin');
+    }
+  });
+
+  it('decodes known 2-digit NIC divisions and falls back cleanly for unmapped divisions', () => {
+    const itRes = parseIdentifier('U72900KA2015PTC082345', REF_YEAR);
+    expect(itRes.status).toBe('valid_cin');
+    if (itRes.status === 'valid_cin') {
+      expect(itRes.segments[1].decoded).toBe('Computer & IT Services (NIC 2004) / R&D');
+      expect(itRes.segments[1].meta).toBe('NIC 72');
+      expect(itRes.segments[1].note).toContain('2-digit NIC division 72');
+    }
+
+    const finRes = parseIdentifier('U65990MH2020PTC012345', REF_YEAR);
+    expect(finRes.status).toBe('valid_cin');
+    if (finRes.status === 'valid_cin') {
+      expect(finRes.segments[1].decoded).toBe('Financial & Insurance Activities');
+      expect(finRes.segments[1].meta).toBe('NIC 65');
+    }
+
+    const unmappedRes = parseIdentifier('U99999MH2020PTC012345', REF_YEAR);
+    expect(unmappedRes.status).toBe('valid_cin');
+    if (unmappedRes.status === 'valid_cin') {
+      expect(unmappedRes.segments[1].decoded).toBe('Division 99');
+      expect(unmappedRes.segments[1].note).toContain('not in quick sector lookup');
+    }
+  });
+
+  it('computes approximate company age relative to referenceYear', () => {
+    const current = parseIdentifier('U62010MH2026PTC012345', REF_YEAR);
+    expect(current.status).toBe('valid_cin');
+    if (current.status === 'valid_cin') {
+      expect(current.segments[3].meta).toBe('Incorporated this year');
+    }
+
+    const oneYear = parseIdentifier('U62010MH2025PTC012345', REF_YEAR);
+    expect(oneYear.status).toBe('valid_cin');
+    if (oneYear.status === 'valid_cin') {
+      expect(oneYear.segments[3].meta).toBe('~1 yr old');
+    }
+
+    const tenYears = parseIdentifier('U62010MH2016PTC012345', REF_YEAR);
+    expect(tenYears.status).toBe('valid_cin');
+    if (tenYears.status === 'valid_cin') {
+      expect(tenYears.segments[3].meta).toBe('~10 yrs old');
     }
   });
 });

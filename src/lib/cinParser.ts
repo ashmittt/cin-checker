@@ -11,6 +11,7 @@ import {
   LLPIN_MAX_LENGTH,
   LLPIN_MIN_LENGTH,
   MIN_INCORPORATION_YEAR,
+  NIC_DIVISION_MAP,
   STATE_UT_MAP,
 } from './cinData';
 
@@ -280,13 +281,18 @@ function parseCinCandidate(
 
   // Segment 2: NIC / Industry Code [1, 6)
   if (DIGITS_ONLY.test(nicVal)) {
+    const division = nicVal.slice(0, 2);
+    const sectorName = NIC_DIVISION_MAP[division];
     segments.push({
       key: 'nicCode',
       label: 'NIC / Industry Code',
       shortLabel: 'Industry',
       value: nicVal,
-      decoded: `Code ${nicVal}`,
-      description: '5-digit National Industrial Classification (principal business activity).',
+      decoded: sectorName ?? `Division ${division}`,
+      meta: `NIC ${division}`,
+      note: sectorName
+        ? `Based on 2-digit NIC division ${division} (NIC 2004/2008).`
+        : '5-digit code valid; division not in quick sector lookup.',
       start: 1,
       end: 6,
       valid: true,
@@ -419,13 +425,21 @@ function parseCinCandidate(
         reason,
       });
     } else {
+      const age = referenceYear - yearNum;
+      const ageLabel =
+        age === 0
+          ? 'Incorporated this year'
+          : age === 1
+            ? '~1 yr old'
+            : `~${age} yrs old`;
       segments.push({
         key: 'incorporationYear',
         label: 'Year of Incorporation',
         shortLabel: 'Year',
         value: yearVal,
         decoded: yearVal,
-        description: `Year the company was formally incorporated (${MIN_INCORPORATION_YEAR}–${referenceYear}).`,
+        meta: ageLabel,
+        description: `Valid range ${MIN_INCORPORATION_YEAR}–${referenceYear}.`,
         start: 8,
         end: 12,
         valid: true,
