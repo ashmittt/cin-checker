@@ -1,12 +1,15 @@
 import { Clock, Info, Moon, ShieldCheck, Sun, Trash2 } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { ErrorBreakdown } from './components/ErrorBreakdown';
 import { IdentifierInput } from './components/IdentifierInput';
 import { ResultCard } from './components/ResultCard';
-import { SAMPLE_IDENTIFIERS } from './lib/cinData';
+import {
+  ERROR_SAMPLE_IDENTIFIERS,
+  SAMPLE_IDENTIFIERS,
+} from './lib/cinData';
 import { normalizeInput, parseIdentifier } from './lib/cinParser';
 import type { IdentifierResult, SampleIdentifier } from './types/identifier';
 
@@ -78,11 +81,21 @@ function FileSureMark() {
   );
 }
 
+const CIN_BLUEPRINT_SLOTS = [
+  { placeholder: 'L/U', range: '1' },
+  { placeholder: '5 digits', range: '2–6' },
+  { placeholder: 'State', range: '7–8' },
+  { placeholder: 'Year', range: '9–12' },
+  { placeholder: 'Type', range: '13–15' },
+  { placeholder: '6 digits', range: '16–21' },
+] as const;
+
 export function App() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [theme, setTheme] = useState<Theme>(() => loadInitialTheme());
   const [inputValue, setInputValue] = useState('');
   const [result, setResult] = useState<IdentifierResult | null>(null);
+  const [invalidPulseKey, setInvalidPulseKey] = useState(0);
   const [recentChecks, setRecentChecks] = useState<RecentCheckItem[]>(() =>
     loadRecentChecks()
   );
@@ -198,6 +211,9 @@ export function App() {
   const runCheck = (raw: string) => {
     const parsed = parseIdentifier(raw);
     setResult(parsed);
+    if (parsed.status === 'invalid' && parsed.kind !== 'empty') {
+      setInvalidPulseKey((k) => k + 1);
+    }
     recordRecentCheck(parsed);
   };
 
@@ -239,9 +255,12 @@ export function App() {
 
   const normalizedInput = normalizeInput(inputValue);
   const activeSampleValue =
-    SAMPLE_IDENTIFIERS.find((s) => s.value === normalizedInput)?.value ?? null;
+    [...SAMPLE_IDENTIFIERS, ...ERROR_SAMPLE_IDENTIFIERS].find(
+      (s) => s.value === normalizedInput
+    )?.value ?? null;
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="relative flex min-h-screen flex-col bg-[#F8FAFC] text-slate-900 dark:bg-[#0B0F19] dark:text-slate-100">
       {/* Subtle FileSure + grid & ambient wash behind header/input */}
       <div
@@ -324,6 +343,7 @@ export function App() {
             inputRef={inputRef}
             value={inputValue}
             activeSampleValue={activeSampleValue}
+            pulseKey={invalidPulseKey}
             onChange={handleChange}
             onSubmit={runCheck}
             onClear={handleClear}
@@ -382,18 +402,28 @@ export function App() {
             {result === null ? (
               <motion.div
                 key="neutral-prompt"
+                layout="position"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.14 }}
-                className="rounded-2xl border border-dashed border-slate-300 bg-white/90 px-5 py-7 text-center sm:px-6 dark:border-slate-700 dark:bg-[#111827]/80"
+                className="rounded-2xl border border-dashed border-slate-300 bg-white/85 px-5 py-7 text-center sm:px-6 dark:border-slate-700 dark:bg-[#111827]/75"
               >
-                <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-                  Enter a CIN or LLPIN above to inspect its structure
-                </p>
-                <p className="mt-1 text-xs font-medium text-slate-700 dark:text-slate-300">
-                  Spaces and lowercase letters are normalized automatically.
-                </p>
+                <div
+                  aria-label="21-character CIN format blueprint"
+                  className="flex flex-wrap items-start justify-center gap-2"
+                >
+                  {CIN_BLUEPRINT_SLOTS.map((slot) => (
+                    <div key={slot.range} className="flex flex-col items-center">
+                      <span className="rounded-lg border border-dashed border-slate-300 bg-slate-50/80 px-3 py-2 font-mono text-xs font-medium text-slate-500 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-400">
+                        {slot.placeholder}
+                      </span>
+                      <span className="mt-1 font-mono text-[10px] font-medium text-slate-400 tabular-nums dark:text-slate-500">
+                        {slot.range}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </motion.div>
             ) : result.status === 'invalid' ? (
               <ErrorBreakdown
@@ -435,6 +465,7 @@ export function App() {
         </div>
       </footer>
     </div>
+    </MotionConfig>
   );
 }
 

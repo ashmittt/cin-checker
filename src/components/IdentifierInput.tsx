@@ -1,20 +1,24 @@
 import {
   AlertCircle,
   Building2,
+  ChevronDown,
   FileText,
   Landmark,
   Search,
   X,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, RefObject } from 'react';
-import { CIN_EXPECTED_LENGTH, SAMPLE_IDENTIFIERS } from '../lib/cinData';
+import {
+  CIN_EXPECTED_LENGTH,
+  ERROR_SAMPLE_IDENTIFIERS,
+  SAMPLE_IDENTIFIERS,
+} from '../lib/cinData';
 import type { SampleIdentifier } from '../types/identifier';
 
 function renderSampleIcon(sample: SampleIdentifier) {
-  const cls =
-    sample.variant === 'valid'
-      ? 'h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-slate-400'
-      : 'h-3.5 w-3.5 shrink-0 text-rose-600 dark:text-rose-400';
+  const cls = 'h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-slate-400';
 
   switch (sample.id) {
     case 'listed-cin':
@@ -22,10 +26,8 @@ function renderSampleIcon(sample: SampleIdentifier) {
     case 'unlisted-cin':
       return <Building2 aria-hidden="true" className={cls} />;
     case 'valid-llpin':
-      return <FileText aria-hidden="true" className={cls} />;
-    case 'wrong-state':
     default:
-      return <AlertCircle aria-hidden="true" className={cls} />;
+      return <FileText aria-hidden="true" className={cls} />;
   }
 }
 
@@ -33,6 +35,7 @@ interface IdentifierInputProps {
   inputRef: RefObject<HTMLInputElement | null>;
   value: string;
   activeSampleValue: string | null;
+  pulseKey: number;
   onChange: (value: string) => void;
   onSubmit: (value: string) => void;
   onClear: () => void;
@@ -43,18 +46,67 @@ export function IdentifierInput({
   inputRef,
   value,
   activeSampleValue,
+  pulseKey,
   onChange,
   onSubmit,
   onClear,
   onSelectSample,
 }: IdentifierInputProps) {
+  const [errorMenuOpen, setErrorMenuOpen] = useState(false);
+  const [isPulsing, setIsPulsing] = useState(false);
+  const menuContainerRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (pulseKey === 0) return;
+    setIsPulsing(false);
+    const id = window.requestAnimationFrame(() => setIsPulsing(true));
+    return () => window.cancelAnimationFrame(id);
+  }, [pulseKey]);
+
   const trimmedLength = value.trim().length;
   const rawLength = value.length;
   const isOverLength = trimmedLength > CIN_EXPECTED_LENGTH;
 
+  const isErrorSampleActive = ERROR_SAMPLE_IDENTIFIERS.some(
+    (s) => s.value === activeSampleValue
+  );
+
+  useEffect(() => {
+    if (!errorMenuOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (
+        menuContainerRef.current &&
+        !menuContainerRef.current.contains(event.target as Node)
+      ) {
+        setErrorMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setErrorMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [errorMenuOpen]);
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     onSubmit(value);
+  };
+
+  const handlePickErrorSample = (sample: SampleIdentifier) => {
+    setErrorMenuOpen(false);
+    onSelectSample(sample);
   };
 
   return (
@@ -68,8 +120,11 @@ export function IdentifierInput({
 
       <form
         onSubmit={handleSubmit}
+        onAnimationEnd={() => setIsPulsing(false)}
         noValidate
-        className="rounded-2xl border border-slate-300 bg-white p-2 shadow-sm transition-colors focus-within:border-brand-600 focus-within:ring-4 focus-within:ring-brand-600/15 dark:border-slate-700 dark:bg-[#111827] dark:focus-within:border-brand-400 dark:focus-within:ring-brand-400/20"
+        className={`rounded-2xl border border-slate-300 bg-white p-2 shadow-sm transition-colors focus-within:border-brand-600 focus-within:ring-4 focus-within:ring-brand-600/15 dark:border-slate-700 dark:bg-[#111827] dark:focus-within:border-brand-400 dark:focus-within:ring-brand-400/20 ${
+          isPulsing ? 'invalid-submit-pulse' : ''
+        }`}
       >
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative flex min-w-0 flex-1 items-center">
@@ -146,11 +201,12 @@ export function IdentifierInput({
         </span>
       </div>
 
-      {/* Larger, higher-contrast sample chips with active state */}
-      <div className="mt-5 flex flex-wrap items-center gap-2">
-        <span className="mr-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
+      {/* Single clean sample row: 3 valid chips + Test Errors dropdown */}
+      <div className="mt-5 flex flex-wrap items-center gap-2 sm:flex-nowrap">
+        <span className="mr-0.5 shrink-0 text-xs font-semibold text-slate-700 dark:text-slate-300">
           Try sample:
         </span>
+
         {SAMPLE_IDENTIFIERS.map((sample) => {
           const isSelected = activeSampleValue === sample.value;
           return (
@@ -159,14 +215,10 @@ export function IdentifierInput({
               type="button"
               onClick={() => onSelectSample(sample)}
               aria-pressed={isSelected}
-              className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:focus-visible:outline-brand-400 ${
+              className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:focus-visible:outline-brand-400 ${
                 isSelected
-                  ? sample.variant === 'valid'
-                    ? 'border-brand-600 bg-brand-50 text-brand-800 ring-1 ring-brand-600/20 dark:border-brand-400 dark:bg-brand-600/25 dark:text-brand-200 dark:ring-brand-400/25'
-                    : 'border-rose-600 bg-rose-50 text-rose-800 ring-1 ring-rose-600/20 dark:border-rose-400 dark:bg-rose-500/20 dark:text-rose-200 dark:ring-rose-400/25'
-                  : sample.variant === 'valid'
-                    ? 'border-slate-300 bg-white text-slate-800 hover:border-brand-500 hover:bg-brand-50/70 hover:text-brand-800 dark:border-slate-700 dark:bg-[#111827] dark:text-slate-200 dark:hover:border-brand-400 dark:hover:bg-brand-600/15 dark:hover:text-brand-200'
-                    : 'border-slate-300 bg-white text-slate-800 hover:border-rose-500 hover:bg-rose-50/60 hover:text-rose-800 dark:border-slate-700 dark:bg-[#111827] dark:text-slate-200 dark:hover:border-rose-400 dark:hover:bg-rose-500/10 dark:hover:text-rose-200'
+                  ? 'border-brand-600 bg-brand-50 text-brand-800 ring-1 ring-brand-600/20 dark:border-brand-400 dark:bg-brand-600/25 dark:text-brand-200 dark:ring-brand-400/25'
+                  : 'border-slate-300 bg-white text-slate-800 hover:border-brand-500 hover:bg-brand-50/70 hover:text-brand-800 dark:border-slate-700 dark:bg-[#111827] dark:text-slate-200 dark:hover:border-brand-400 dark:hover:bg-brand-600/15 dark:hover:text-brand-200'
               }`}
             >
               {renderSampleIcon(sample)}
@@ -174,6 +226,84 @@ export function IdentifierInput({
             </button>
           );
         })}
+
+        {/* Compact Test Errors dropdown / popover */}
+        <div ref={menuContainerRef} className="relative shrink-0">
+          <button
+            ref={menuButtonRef}
+            type="button"
+            onClick={() => setErrorMenuOpen((prev) => !prev)}
+            aria-haspopup="menu"
+            aria-expanded={errorMenuOpen}
+            className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:focus-visible:outline-brand-400 ${
+              isErrorSampleActive || errorMenuOpen
+                ? 'border-rose-500 bg-rose-50 text-rose-800 ring-1 ring-rose-500/20 dark:border-rose-400 dark:bg-rose-500/20 dark:text-rose-200 dark:ring-rose-400/25'
+                : 'border-slate-300 bg-white text-slate-800 hover:border-rose-400 hover:bg-rose-50/60 hover:text-rose-800 dark:border-slate-700 dark:bg-[#111827] dark:text-slate-200 dark:hover:border-rose-400 dark:hover:bg-rose-500/10 dark:hover:text-rose-200'
+            }`}
+          >
+            <AlertCircle
+              aria-hidden="true"
+              className="h-3.5 w-3.5 shrink-0 text-rose-600 dark:text-rose-400"
+            />
+            Test Errors
+            <ChevronDown
+              aria-hidden="true"
+              className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 ${
+                errorMenuOpen ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+
+          <AnimatePresence>
+            {errorMenuOpen && (
+              <motion.div
+                role="menu"
+                aria-label="Invalid test samples"
+                initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute left-0 z-30 mt-2 w-[min(calc(100vw-2rem),21rem)] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-slate-300 bg-white p-1.5 shadow-lg sm:right-0 sm:left-auto dark:border-slate-700 dark:bg-[#111827] dark:shadow-black/40"
+              >
+                <div className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                  Invalid test cases
+                </div>
+                <div className="space-y-0.5">
+                  {ERROR_SAMPLE_IDENTIFIERS.map((sample) => {
+                    const isSelected = activeSampleValue === sample.value;
+                    return (
+                      <button
+                        key={sample.id}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => handlePickErrorSample(sample)}
+                        className={`flex w-full cursor-pointer flex-col items-start rounded-lg px-2.5 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600 dark:focus-visible:outline-brand-400 ${
+                          isSelected
+                            ? 'bg-rose-50 text-rose-900 dark:bg-rose-500/20 dark:text-rose-100'
+                            : 'text-slate-900 hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-slate-800'
+                        }`}
+                      >
+                        <span className="flex w-full items-center justify-between gap-2 text-xs font-semibold">
+                          <span>{sample.label}</span>
+                          {isSelected && (
+                            <span className="shrink-0 rounded bg-rose-200/80 px-1.5 py-0.5 text-[10px] font-semibold text-rose-900 dark:bg-rose-500/30 dark:text-rose-200">
+                              Active
+                            </span>
+                          )}
+                        </span>
+                        {sample.description && (
+                          <span className="mt-0.5 text-[11px] leading-snug text-slate-600 dark:text-slate-400">
+                            {sample.description}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
     </div>
   );

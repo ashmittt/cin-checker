@@ -84,6 +84,10 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
+function formatCharRange(start: number, end: number): string {
+  return start + 1 === end ? `${start + 1}` : `${start + 1}–${end}`;
+}
+
 export function ResultCard({ result, onCheckAnother }: ResultCardProps) {
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedSummary, setCopiedSummary] = useState(false);
@@ -113,6 +117,7 @@ export function ResultCard({ result, onCheckAnother }: ResultCardProps) {
 
   return (
     <motion.section
+      layout="position"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -6 }}
@@ -188,7 +193,7 @@ export function ResultCard({ result, onCheckAnother }: ResultCardProps) {
               </span>
             </div>
 
-            {/* Interactive neutral segment strip */}
+            {/* Interactive neutral segment strip with char-position indices */}
             <div
               className="mt-3 flex flex-wrap gap-2"
               onMouseLeave={() => setActiveSegment(null)}
@@ -196,33 +201,37 @@ export function ResultCard({ result, onCheckAnother }: ResultCardProps) {
               {result.segments.map((seg) => {
                 const isActive = activeSegment === seg.key;
                 return (
-                  <button
-                    key={seg.key}
-                    type="button"
-                    onMouseEnter={() => setActiveSegment(seg.key)}
-                    onFocus={() => setActiveSegment(seg.key)}
-                    onBlur={() => setActiveSegment(null)}
-                    onClick={() => toggleSegment(seg.key)}
-                    aria-pressed={isActive}
-                    className={`flex cursor-pointer flex-col items-center rounded-lg border px-3 py-2 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:focus-visible:outline-brand-400 ${
-                      isActive
-                        ? 'border-brand-600 bg-brand-600 text-white shadow-xs dark:border-brand-400 dark:bg-brand-500 dark:text-white'
-                        : 'border-slate-300 bg-slate-50 text-slate-900 hover:border-brand-400 hover:bg-brand-50/60 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100 dark:hover:border-brand-400 dark:hover:bg-slate-800'
-                    }`}
-                  >
-                    <span className="font-mono text-sm font-semibold tracking-wider sm:text-[15px]">
-                      {seg.value}
-                    </span>
-                    <span
-                      className={`mt-0.5 text-[11px] font-semibold ${
+                  <div key={seg.key} className="flex flex-col items-center">
+                    <button
+                      type="button"
+                      onMouseEnter={() => setActiveSegment(seg.key)}
+                      onFocus={() => setActiveSegment(seg.key)}
+                      onBlur={() => setActiveSegment(null)}
+                      onClick={() => toggleSegment(seg.key)}
+                      aria-pressed={isActive}
+                      className={`flex cursor-pointer flex-col items-center rounded-lg border px-3 py-2 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:focus-visible:outline-brand-400 ${
                         isActive
-                          ? 'text-brand-100'
-                          : 'text-slate-700 dark:text-slate-300'
+                          ? 'border-brand-600 bg-brand-600 text-white shadow-xs dark:border-brand-400 dark:bg-brand-500 dark:text-white'
+                          : 'border-slate-300 bg-slate-50 text-slate-900 hover:border-brand-400 hover:bg-brand-50/60 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100 dark:hover:border-brand-400 dark:hover:bg-slate-800'
                       }`}
                     >
-                      {seg.shortLabel}
+                      <span className="font-mono text-sm font-semibold tracking-wider sm:text-[15px]">
+                        {seg.value}
+                      </span>
+                      <span
+                        className={`mt-0.5 text-[11px] font-semibold ${
+                          isActive
+                            ? 'text-brand-100'
+                            : 'text-slate-700 dark:text-slate-300'
+                        }`}
+                      >
+                        {seg.shortLabel}
+                      </span>
+                    </button>
+                    <span className="mt-1 font-mono text-[10px] font-medium text-slate-500 tabular-nums dark:text-slate-400">
+                      {formatCharRange(seg.start, seg.end)}
                     </span>
-                  </button>
+                  </div>
                 );
               })}
             </div>

@@ -277,10 +277,42 @@ export const SAMPLE_IDENTIFIERS: SampleIdentifier[] = [
     value: 'AAA-1234',
     variant: 'valid',
   },
+];
+
+export const ERROR_SAMPLE_IDENTIFIERS: SampleIdentifier[] = [
   {
     id: 'wrong-state',
     label: 'Wrong State Code',
     value: 'L17110ZZ1973PLC019786',
+    description: 'Unknown 2-letter state code "ZZ".',
+    variant: 'invalid',
+  },
+  {
+    id: 'wrong-type-pvt',
+    label: 'Wrong Company Type (PVT)',
+    value: 'L17110MH1973PVT019786',
+    description: 'Common typo; MCA uses "PTC" for Private Ltd.',
+    variant: 'invalid',
+  },
+  {
+    id: 'future-year',
+    label: 'Future Year',
+    value: 'L17110MH2099PLC019786',
+    description: 'Incorporation year exceeds the current year.',
+    variant: 'invalid',
+  },
+  {
+    id: 'multi-error',
+    label: 'Multiple Segment Errors',
+    value: 'X17A10ZZ2099XYZ01978B',
+    description: 'Triggers errors across all 6 CIN segments.',
+    variant: 'invalid',
+  },
+  {
+    id: 'too-long',
+    label: 'Too Long (60+ chars)',
+    value: 'L17110MH1973PLC019786EXTRA1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+    description: 'Exceeds 21 chars; tests safe wrapping & counts.',
     variant: 'invalid',
   },
 ];
