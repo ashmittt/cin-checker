@@ -92,13 +92,56 @@ const CIN_BLUEPRINT_SLOTS = [
 
 export function App() {
   const inputRef = useRef<HTMLInputElement>(null);
+  const heroLayerRef = useRef<HTMLDivElement>(null);
   const [theme, setTheme] = useState<Theme>(() => loadInitialTheme());
   const [inputValue, setInputValue] = useState('');
   const [result, setResult] = useState<IdentifierResult | null>(null);
   const [invalidPulseKey, setInvalidPulseKey] = useState(0);
+  const [readyPulseKey, setReadyPulseKey] = useState(0);
   const [recentChecks, setRecentChecks] = useState<RecentCheckItem[]>(() =>
     loadRecentChecks()
   );
+
+  // Desktop-only rAF cursor tracking for the hero ambient sheen & + grid (zero React re-renders)
+  useEffect(() => {
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!canHover.matches || reducedMotion.matches) return;
+
+    let frameId: number | null = null;
+    let lastX = 0;
+    let lastY = 0;
+
+    const flushPosition = () => {
+      frameId = null;
+      const layer = heroLayerRef.current;
+      if (!layer) return;
+      layer.style.setProperty('--mouse-x', `${lastX}px`);
+      layer.style.setProperty('--mouse-y', `${lastY}px`);
+      layer.style.setProperty('--cursor-active', '1');
+    };
+
+    const handlePointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      lastX = event.clientX;
+      lastY = event.clientY + window.scrollY;
+      if (frameId === null) {
+        frameId = window.requestAnimationFrame(flushPosition);
+      }
+    };
+
+    const handlePointerLeave = () => {
+      heroLayerRef.current?.style.setProperty('--cursor-active', '0');
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    document.addEventListener('pointerleave', handlePointerLeave);
+    return () => {
+      if (frameId !== null) window.cancelAnimationFrame(frameId);
+      window.removeEventListener('pointermove', handlePointerMove);
+      document.removeEventListener('pointerleave', handlePointerLeave);
+    };
+  }, []);
 
   // Sync `.dark` class before paint and persist preference
   useLayoutEffect(() => {
@@ -241,7 +284,9 @@ export function App() {
 
   const handleSelectSample = (sample: SampleIdentifier) => {
     setInputValue(sample.value);
-    runCheck(sample.value);
+    setResult(null);
+    setReadyPulseKey((k) => k + 1);
+    inputRef.current?.focus();
   };
 
   const handleSelectRecent = (value: string) => {
@@ -262,15 +307,17 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
     <div className="relative flex min-h-screen flex-col bg-[#F8FAFC] text-slate-900 dark:bg-[#0B0F19] dark:text-slate-100">
-      {/* Subtle FileSure + grid & ambient wash behind header/input */}
+      {/* Subtle FileSure multi-stop ambient wash, + grid & desktop cursor spotlight */}
       <div
+        ref={heroLayerRef}
         aria-hidden="true"
-        className="hero-ambient-wash pointer-events-none absolute inset-x-0 top-0 h-[430px]"
-      />
-      <div
-        aria-hidden="true"
-        className="hero-plus-grid pointer-events-none absolute inset-x-0 top-0 h-[430px]"
-      />
+        className="pointer-events-none absolute inset-x-0 top-0 h-[480px] overflow-hidden"
+      >
+        <div className="hero-ambient-wash absolute inset-0" />
+        <div className="hero-plus-grid absolute inset-0" />
+        <div className="hero-cursor-sheen absolute inset-0" />
+        <div className="hero-plus-grid-lit absolute inset-0" />
+      </div>
 
       {/* Minimal authoritative top bar */}
       <header className="relative z-10 border-b border-slate-200/80 bg-white/80 backdrop-blur-xs dark:border-slate-800/80 dark:bg-[#0B0F19]/80">
@@ -344,6 +391,7 @@ export function App() {
             value={inputValue}
             activeSampleValue={activeSampleValue}
             pulseKey={invalidPulseKey}
+            readyPulseKey={readyPulseKey}
             onChange={handleChange}
             onSubmit={runCheck}
             onClear={handleClear}

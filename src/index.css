@@ -49,23 +49,143 @@ html.dark .hero-plus-grid {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M14 10.5v7M10.5 14h7' stroke='%23e2e8f0' stroke-opacity='0.085' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
-/* Subtle top ambient wash echoing filesure.in hero */
+/* Subtle multi-stop ambient wash echoing filesure.in hero */
 .hero-ambient-wash {
-  background: radial-gradient(
-    ellipse 60% 70% at 88% 0%,
-    rgba(139, 70, 181, 0.12),
-    rgba(139, 70, 181, 0.03) 45%,
-    transparent 75%
-  );
+  background:
+    radial-gradient(
+      ellipse 58% 72% at 86% 6%,
+      rgba(139, 70, 181, 0.12) 0%,
+      rgba(124, 58, 237, 0.06) 38%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 52% 60% at 14% 0%,
+      rgba(124, 58, 237, 0.06) 0%,
+      rgba(100, 116, 139, 0.06) 44%,
+      transparent 78%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.55) 0%,
+      rgba(248, 250, 252, 0) 100%
+    );
 }
 
 html.dark .hero-ambient-wash {
-  background: radial-gradient(
-    ellipse 60% 70% at 88% 0%,
-    rgba(155, 82, 193, 0.18),
-    rgba(139, 70, 181, 0.05) 45%,
-    transparent 75%
-  );
+  background:
+    radial-gradient(
+      ellipse 62% 76% at 84% 4%,
+      rgba(139, 70, 181, 0.18) 0%,
+      rgba(99, 102, 241, 0.08) 42%,
+      transparent 74%
+    ),
+    radial-gradient(
+      ellipse 54% 64% at 16% 0%,
+      rgba(99, 102, 241, 0.1) 0%,
+      rgba(139, 70, 181, 0.05) 40%,
+      transparent 76%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(15, 23, 42, 0.35) 0%,
+      rgba(11, 15, 25, 0) 100%
+    );
+}
+
+/* Desktop-only cursor-following ambient sheen & illuminated + grid */
+.hero-cursor-sheen,
+.hero-plus-grid-lit {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-cursor-sheen {
+    display: block;
+    background: radial-gradient(
+      420px circle at var(--mouse-x, 50%) var(--mouse-y, 160px),
+      rgba(139, 70, 181, 0.09),
+      rgba(124, 58, 237, 0.03) 42%,
+      transparent 72%
+    );
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+    opacity: var(--cursor-active, 0);
+    transition: opacity 280ms ease;
+  }
+
+  html.dark .hero-cursor-sheen {
+    background: radial-gradient(
+      440px circle at var(--mouse-x, 50%) var(--mouse-y, 160px),
+      rgba(155, 82, 193, 0.14),
+      rgba(99, 102, 241, 0.05) 44%,
+      transparent 74%
+    );
+  }
+
+  .hero-plus-grid-lit {
+    display: block;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M14 10.5v7M10.5 14h7' stroke='%238b46b5' stroke-opacity='0.34' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-size: 28px 28px;
+    -webkit-mask-image: radial-gradient(
+      260px circle at var(--mouse-x, 50%) var(--mouse-y, 160px),
+      #000 0%,
+      rgba(0, 0, 0, 0.35) 55%,
+      transparent 100%
+    );
+    mask-image: radial-gradient(
+      260px circle at var(--mouse-x, 50%) var(--mouse-y, 160px),
+      #000 0%,
+      rgba(0, 0, 0, 0.35) 55%,
+      transparent 100%
+    );
+    opacity: var(--cursor-active, 0);
+    transition: opacity 260ms ease;
+  }
+
+  html.dark .hero-plus-grid-lit {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M14 10.5v7M10.5 14h7' stroke='%23cf9fe3' stroke-opacity='0.32' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+
+  /* Subtle cursor-tracking plum border glow on ResultCard & detail cards */
+  .spotlight-card {
+    position: relative;
+  }
+
+  .spotlight-card::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: radial-gradient(
+      260px circle at var(--card-x, 50%) var(--card-y, 50%),
+      rgba(139, 70, 181, 0.48),
+      rgba(124, 58, 237, 0.14) 45%,
+      transparent 74%
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 200ms ease;
+    z-index: 2;
+  }
+
+  html.dark .spotlight-card::before {
+    background: radial-gradient(
+      280px circle at var(--card-x, 50%) var(--card-y, 50%),
+      rgba(207, 159, 227, 0.44),
+      rgba(139, 70, 181, 0.18) 46%,
+      transparent 76%
+    );
+  }
+
+  .spotlight-card:hover::before {
+    opacity: 1;
+  }
 }
 
 /* View Transitions API — crisp circular reveal from toggle button origin */
@@ -102,13 +222,31 @@ html.dark .hero-ambient-wash {
   animation: invalid-border-pulse 0.48s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Subtle Check Code button pulse after selecting a sample */
+@keyframes check-button-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(139, 70, 181, 0.42);
+  }
+  65% {
+    box-shadow: 0 0 0 7px rgba(139, 70, 181, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(139, 70, 181, 0);
+  }
+}
+
+.check-btn-pulse {
+  animation: check-button-pulse 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none !important;
   }
 
-  .invalid-submit-pulse {
+  .invalid-submit-pulse,
+  .check-btn-pulse {
     animation: none !important;
   }
 }

@@ -36,6 +36,7 @@ interface IdentifierInputProps {
   value: string;
   activeSampleValue: string | null;
   pulseKey: number;
+  readyPulseKey: number;
   onChange: (value: string) => void;
   onSubmit: (value: string) => void;
   onClear: () => void;
@@ -47,6 +48,7 @@ export function IdentifierInput({
   value,
   activeSampleValue,
   pulseKey,
+  readyPulseKey,
   onChange,
   onSubmit,
   onClear,
@@ -54,6 +56,7 @@ export function IdentifierInput({
 }: IdentifierInputProps) {
   const [errorMenuOpen, setErrorMenuOpen] = useState(false);
   const [isPulsing, setIsPulsing] = useState(false);
+  const [isReadyPulsing, setIsReadyPulsing] = useState(false);
   const menuContainerRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -63,6 +66,13 @@ export function IdentifierInput({
     const id = window.requestAnimationFrame(() => setIsPulsing(true));
     return () => window.cancelAnimationFrame(id);
   }, [pulseKey]);
+
+  useEffect(() => {
+    if (readyPulseKey === 0) return;
+    setIsReadyPulsing(false);
+    const id = window.requestAnimationFrame(() => setIsReadyPulsing(true));
+    return () => window.cancelAnimationFrame(id);
+  }, [readyPulseKey]);
 
   const trimmedLength = value.trim().length;
   const rawLength = value.length;
@@ -160,7 +170,10 @@ export function IdentifierInput({
 
           <button
             type="submit"
-            className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-700 active:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:px-6 dark:bg-brand-500 dark:hover:bg-brand-400 dark:active:bg-brand-600 dark:focus-visible:outline-brand-400"
+            onAnimationEnd={() => setIsReadyPulsing(false)}
+            className={`inline-flex h-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-700 active:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:px-6 dark:bg-brand-500 dark:hover:bg-brand-400 dark:active:bg-brand-600 dark:focus-visible:outline-brand-400 ${
+              isReadyPulsing ? 'check-btn-pulse' : ''
+            }`}
           >
             Check Code
           </button>

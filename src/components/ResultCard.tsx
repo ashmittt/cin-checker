@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState } from 'react';
+import type { PointerEvent } from 'react';
 import type {
   CinSegmentKey,
   ValidCinResult,
@@ -88,6 +89,19 @@ function formatCharRange(start: number, end: number): string {
   return start + 1 === end ? `${start + 1}` : `${start + 1}–${end}`;
 }
 
+function updateCardSpotlight(event: PointerEvent<HTMLElement>) {
+  if (event.pointerType !== 'mouse') return;
+  const rect = event.currentTarget.getBoundingClientRect();
+  event.currentTarget.style.setProperty(
+    '--card-x',
+    `${event.clientX - rect.left}px`
+  );
+  event.currentTarget.style.setProperty(
+    '--card-y',
+    `${event.clientY - rect.top}px`
+  );
+}
+
 export function ResultCard({ result, onCheckAnother }: ResultCardProps) {
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedSummary, setCopiedSummary] = useState(false);
@@ -123,7 +137,8 @@ export function ResultCard({ result, onCheckAnother }: ResultCardProps) {
       exit={{ opacity: 0, y: -6 }}
       transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
       aria-live="polite"
-      className="overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm dark:border-slate-700 dark:bg-[#111827]"
+      onPointerMove={updateCardSpotlight}
+      className="spotlight-card overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm dark:border-slate-700 dark:bg-[#111827]"
     >
       {/* Crisp neutral header with compact emerald status badge */}
       <div className="flex flex-col gap-3 border-b border-slate-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:border-slate-800">
@@ -245,7 +260,8 @@ export function ResultCard({ result, onCheckAnother }: ResultCardProps) {
                     key={seg.key}
                     onMouseEnter={() => setActiveSegment(seg.key)}
                     onMouseLeave={() => setActiveSegment(null)}
-                    className={`rounded-xl border p-4 transition-colors ${
+                    onPointerMove={updateCardSpotlight}
+                    className={`spotlight-card rounded-xl border p-4 transition-colors ${
                       isActive
                         ? 'border-brand-500 bg-brand-50/50 ring-2 ring-brand-500/15 dark:border-brand-400 dark:bg-brand-600/15 dark:ring-brand-400/20'
                         : 'border-slate-300/90 bg-white dark:border-slate-700 dark:bg-[#0F172A]/60'
