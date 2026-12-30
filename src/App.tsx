@@ -311,7 +311,7 @@ export function App() {
       <div
         ref={heroLayerRef}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#FAFAFC] dark:bg-[#0B0F19]"
       >
         <div className="bg-ambient-wash absolute inset-0" />
         <div className="bg-hairline-grid absolute inset-0" />
