@@ -372,7 +372,7 @@ export function App() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 border-b border-slate-200/80 bg-white/80 backdrop-blur-xs dark:border-slate-800/80 dark:bg-[#0B0F19]/80"
+        className="relative z-10 border-b border-slate-200/60 bg-white/70 backdrop-blur-md dark:border-slate-800/60 dark:bg-[#0B0F19]/70"
       >
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-2.5">
@@ -601,7 +601,7 @@ export function App() {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 border-t border-slate-200/80 bg-white/85 backdrop-blur-xs dark:border-slate-800/80 dark:bg-[#0B0F19]/85"
+        className="relative z-10 bg-transparent"
       >
         <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6">
           <div className="print-disclaimer flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50/85 px-4 py-3.5 text-xs leading-relaxed text-amber-950 shadow-xs dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-100">
