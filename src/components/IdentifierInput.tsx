@@ -96,6 +96,7 @@ export function IdentifierInput({
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        event.preventDefault();
         setErrorMenuOpen(false);
         menuButtonRef.current?.focus();
       }
@@ -156,7 +157,14 @@ export function IdentifierInput({
               spellCheck={false}
               className="min-w-0 flex-1 bg-transparent px-3 py-3 font-mono text-[15px] font-medium tracking-wide text-slate-900 placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-500 focus:outline-none sm:text-base dark:text-slate-100 dark:placeholder:text-slate-400"
             />
-            {value.length > 0 && (
+            {value.length === 0 ? (
+              <kbd
+                aria-hidden="true"
+                className="pointer-events-none mr-2 hidden h-6 w-6 shrink-0 items-center justify-center rounded-md border border-slate-300 bg-slate-50 font-mono text-[11px] font-semibold text-slate-500 sm:inline-flex dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
+              >
+                /
+              </kbd>
+            ) : (
               <button
                 type="button"
                 onClick={onClear}
@@ -215,7 +223,7 @@ export function IdentifierInput({
       </div>
 
       {/* Single clean sample row: 3 valid chips + Test Errors dropdown */}
-      <div className="mt-5 flex flex-wrap items-center gap-2 sm:flex-nowrap">
+      <div className="print-hidden mt-5 flex flex-wrap items-center gap-2 sm:flex-nowrap">
         <span className="mr-0.5 shrink-0 text-xs font-semibold text-slate-700 dark:text-slate-300">
           Try sample:
         </span>

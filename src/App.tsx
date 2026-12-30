@@ -3,6 +3,7 @@ import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
+import { CompareView } from './components/CompareView';
 import { ErrorBreakdown } from './components/ErrorBreakdown';
 import { IdentifierInput } from './components/IdentifierInput';
 import { ResultCard } from './components/ResultCard';
@@ -14,6 +15,7 @@ import { normalizeInput, parseIdentifier } from './lib/cinParser';
 import type { IdentifierResult, SampleIdentifier } from './types/identifier';
 
 type Theme = 'light' | 'dark';
+type Mode = 'single' | 'compare';
 
 interface RecentCheckItem {
   value: string;
@@ -94,13 +96,68 @@ export function App() {
   const inputRef = useRef<HTMLInputElement>(null);
   const heroLayerRef = useRef<HTMLDivElement>(null);
   const [theme, setTheme] = useState<Theme>(() => loadInitialTheme());
+  const [mode, setMode] = useState<Mode>('single');
   const [inputValue, setInputValue] = useState('');
   const [result, setResult] = useState<IdentifierResult | null>(null);
   const [invalidPulseKey, setInvalidPulseKey] = useState(0);
   const [readyPulseKey, setReadyPulseKey] = useState(0);
+  const [copySummaryTrigger, setCopySummaryTrigger] = useState(0);
   const [recentChecks, setRecentChecks] = useState<RecentCheckItem[]>(() =>
     loadRecentChecks()
   );
+
+  // Keyboard shortcuts: `/` focus input, `Escape` clear/reset, `Ctrl/Cmd+Shift+C` copy summary
+  useEffect(() => {
+    const handleGlobalKeyDown = (event: KeyboardEvent) => {
+      if (mode !== 'single') return;
+
+      const target = event.target as HTMLElement | null;
+      const isEditable =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.tagName === 'SELECT' ||
+        target?.isContentEditable;
+
+      // `/` focuses input when not already typing in a field
+      if (
+        event.key === '/' &&
+        !isEditable &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey
+      ) {
+        event.preventDefault();
+        inputRef.current?.focus();
+        return;
+      }
+
+      // `Ctrl+Shift+C` or `Cmd+Shift+C` copies plain-text summary when a valid result is visible
+      if (
+        (event.ctrlKey || event.metaKey) &&
+        event.shiftKey &&
+        event.key.toLowerCase() === 'c' &&
+        result !== null &&
+        result.status !== 'invalid'
+      ) {
+        event.preventDefault();
+        setCopySummaryTrigger((k) => k + 1);
+        return;
+      }
+
+      // `Escape` clears input & result unless a dropdown/popover consumed it first
+      if (event.key === 'Escape' && !event.defaultPrevented) {
+        if (inputValue.length > 0 || result !== null) {
+          event.preventDefault();
+          setInputValue('');
+          setResult(null);
+          inputRef.current?.focus();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, [mode, inputValue, result]);
 
   // Desktop-only rAF cursor tracking for the hero ambient sheen & + grid (zero React re-renders)
   useEffect(() => {
@@ -311,7 +368,7 @@ export function App() {
       <div
         ref={heroLayerRef}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#FAFAFC] dark:bg-[#0B0F19]"
+        className="print-hidden pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#FAFAFC] dark:bg-[#0B0F19]"
       >
         <div className="bg-ambient-wash absolute inset-0" />
         <div className="bg-hairline-grid absolute inset-0" />
@@ -336,7 +393,7 @@ export function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="print-hidden flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white/90 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
               <span className="hidden sm:inline">Client-side only</span>
@@ -374,16 +431,52 @@ export function App() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
         >
-          <h1 className="text-3xl font-bold tracking-[-0.03em] text-slate-900 sm:text-4xl dark:text-white">
-            CIN &amp; LLPIN{' '}
-            <span className="text-brand-600 dark:text-brand-400">Checker.</span>
-          </h1>
-          <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-slate-700 sm:text-[15px] dark:text-slate-300">
-            Decode Indian CINs and LLPINs locally—built for CAs, lawyers, and founders.
-          </p>
+          <div>
+            <h1 className="text-3xl font-bold tracking-[-0.03em] text-slate-900 sm:text-4xl dark:text-white">
+              CIN &amp; LLPIN{' '}
+              <span className="text-brand-600 dark:text-brand-400">Checker.</span>
+            </h1>
+            <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-slate-700 sm:text-[15px] dark:text-slate-300">
+              Decode Indian CINs and LLPINs locally—built for CAs, lawyers, and founders.
+            </p>
+          </div>
+
+          {/* Subtle Single / Compare segmented toggle */}
+          <div
+            role="tablist"
+            aria-label="Checker mode"
+            className="print-hidden inline-flex shrink-0 self-start rounded-xl border border-slate-300 bg-white p-1 shadow-xs sm:self-auto dark:border-slate-700 dark:bg-[#111827]"
+          >
+            {(['single', 'compare'] as const).map((tab) => {
+              const active = mode === tab;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setMode(tab)}
+                  className={`cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:focus-visible:outline-brand-400 ${
+                    active
+                      ? 'bg-brand-600 text-white shadow-xs dark:bg-brand-500'
+                      : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+                  }`}
+                >
+                  {tab === 'single' ? 'Single' : 'Compare'}
+                </button>
+              );
+            })}
+          </div>
         </motion.div>
 
+        {mode === 'compare' ? (
+          <div className="mt-7 sm:mt-8">
+            <CompareView />
+          </div>
+        ) : (
+        <>
         <div className="mt-7 sm:mt-8">
           <IdentifierInput
             inputRef={inputRef}
@@ -406,7 +499,7 @@ export function App() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.16 }}
-              className="mt-5 flex items-center gap-2 border-t border-slate-200 pt-4 dark:border-slate-800"
+              className="print-hidden mt-5 flex items-center gap-2 border-t border-slate-200 pt-4 dark:border-slate-800"
             >
               <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
                 <Clock className="h-3.5 w-3.5 text-slate-600 dark:text-slate-400" />
@@ -481,17 +574,20 @@ export function App() {
               <ResultCard
                 key={`valid-${result.status}-${result.normalized}`}
                 result={result}
+                copySummaryTrigger={copySummaryTrigger}
                 onCheckAnother={handleCheckAnother}
               />
             )}
           </AnimatePresence>
         </div>
+        </>
+        )}
       </main>
 
       {/* Single clean footer strip with bordered DISCLAIMER box */}
       <footer className="relative z-10 border-t border-slate-200/80 bg-white/85 backdrop-blur-xs dark:border-slate-800/80 dark:bg-[#0B0F19]/85">
         <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6">
-          <div className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50/85 px-4 py-3.5 text-xs leading-relaxed text-amber-950 shadow-xs dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-100">
+          <div className="print-disclaimer flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50/85 px-4 py-3.5 text-xs leading-relaxed text-amber-950 shadow-xs dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-100">
             <Info
               aria-hidden="true"
               className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400"

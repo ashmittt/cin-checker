@@ -225,3 +225,53 @@ html.dark .bg-ambient-wash {
     animation: none !important;
   }
 }
+
+/* Print / PDF-friendly breakdown — always crisp light theme */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  html,
+  body,
+  html.dark,
+  html.dark body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    color-scheme: light !important;
+  }
+
+  .print-hidden {
+    display: none !important;
+  }
+
+  .print-card,
+  .print-disclaimer {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  .print-card * {
+    color: #0f172a !important;
+    box-shadow: none !important;
+  }
+
+  .print-card::before,
+  .spotlight-card::before {
+    display: none !important;
+  }
+
+  main {
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+  }
+
+  footer {
+    border-top: 1px solid #e2e8f0 !important;
+    background: #ffffff !important;
+  }
+}

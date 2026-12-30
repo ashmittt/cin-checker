@@ -3,10 +3,11 @@ import {
   CheckCircle2,
   ClipboardList,
   Copy,
+  Printer,
   RotateCcw,
 } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { PointerEvent } from 'react';
 import type {
   CinSegmentKey,
@@ -16,6 +17,7 @@ import type {
 
 interface ResultCardProps {
   result: ValidCinResult | ValidLlpinResult;
+  copySummaryTrigger: number;
   onCheckAnother: () => void;
 }
 
@@ -102,7 +104,11 @@ function updateCardSpotlight(event: PointerEvent<HTMLElement>) {
   );
 }
 
-export function ResultCard({ result, onCheckAnother }: ResultCardProps) {
+export function ResultCard({
+  result,
+  copySummaryTrigger,
+  onCheckAnother,
+}: ResultCardProps) {
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [activeSegment, setActiveSegment] = useState<CinSegmentKey | null>(null);
@@ -123,6 +129,12 @@ export function ResultCard({ result, onCheckAnother }: ResultCardProps) {
     }
   };
 
+  useEffect(() => {
+    if (copySummaryTrigger === 0) return;
+    void handleCopySummary();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [copySummaryTrigger]);
+
   const toggleSegment = (key: CinSegmentKey) => {
     setActiveSegment((prev) => (prev === key ? null : key));
   };
@@ -138,7 +150,7 @@ export function ResultCard({ result, onCheckAnother }: ResultCardProps) {
       transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
       aria-live="polite"
       onPointerMove={updateCardSpotlight}
-      className="spotlight-card overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm dark:border-slate-700 dark:bg-[#111827]"
+      className="spotlight-card print-card overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm dark:border-slate-700 dark:bg-[#111827]"
     >
       {/* Crisp neutral header with compact emerald status badge */}
       <div className="flex flex-col gap-3 border-b border-slate-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:border-slate-800">
@@ -157,7 +169,7 @@ export function ResultCard({ result, onCheckAnother }: ResultCardProps) {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+        <div className="print-hidden flex flex-wrap items-center gap-2 self-start sm:self-auto">
           <button
             type="button"
             onClick={handleCopyCode}
@@ -179,6 +191,7 @@ export function ResultCard({ result, onCheckAnother }: ResultCardProps) {
           <button
             type="button"
             onClick={handleCopySummary}
+            title="Copy formatted summary (Ctrl/Cmd+Shift+C)"
             className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 transition-colors hover:border-brand-500 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-brand-400 dark:hover:bg-brand-600/20 dark:hover:text-brand-200 dark:focus-visible:outline-brand-400"
           >
             {copiedSummary ? (
@@ -192,6 +205,16 @@ export function ResultCard({ result, onCheckAnother }: ResultCardProps) {
                 Copy Summary
               </>
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => window.print()}
+            aria-label="Print or save as PDF"
+            title="Print or save as PDF"
+            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-500 dark:hover:bg-slate-700 dark:hover:text-white dark:focus-visible:outline-brand-400"
+          >
+            <Printer className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
@@ -385,7 +408,7 @@ export function ResultCard({ result, onCheckAnother }: ResultCardProps) {
         )}
 
         {/* Clear action to reset and check another code */}
-        <div className="mt-5 flex justify-end border-t border-slate-200 pt-4 dark:border-slate-800">
+        <div className="print-hidden mt-5 flex justify-end border-t border-slate-200 pt-4 dark:border-slate-800">
           <button
             type="button"
             onClick={onCheckAnother}
