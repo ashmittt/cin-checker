@@ -9,6 +9,7 @@ import { IdentifierInput } from './components/IdentifierInput';
 import { ResultCard } from './components/ResultCard';
 import {
   ERROR_SAMPLE_IDENTIFIERS,
+  pickRandomSample,
   SAMPLE_IDENTIFIERS,
 } from './lib/cinData';
 import { normalizeInput, parseIdentifier } from './lib/cinParser';
@@ -340,7 +341,8 @@ export function App() {
   };
 
   const handleSelectSample = (sample: SampleIdentifier) => {
-    setInputValue(sample.value);
+    const nextValue = pickRandomSample(sample.pool, inputValue);
+    setInputValue(nextValue);
     setResult(null);
     setReadyPulseKey((k) => k + 1);
     inputRef.current?.focus();
@@ -357,8 +359,8 @@ export function App() {
 
   const normalizedInput = normalizeInput(inputValue);
   const activeSampleValue =
-    [...SAMPLE_IDENTIFIERS, ...ERROR_SAMPLE_IDENTIFIERS].find(
-      (s) => s.value === normalizedInput
+    [...SAMPLE_IDENTIFIERS, ...ERROR_SAMPLE_IDENTIFIERS].find((s) =>
+      s.pool.some((entry) => normalizeInput(entry) === normalizedInput)
     )?.value ?? null;
 
   return (

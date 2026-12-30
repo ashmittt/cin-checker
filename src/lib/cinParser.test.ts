@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { COMPANY_TYPE_CODES } from './cinData';
+import {
+  COMPANY_TYPE_CODES,
+  ERROR_SAMPLE_IDENTIFIERS,
+  pickRandomSample,
+  SAMPLE_IDENTIFIERS,
+} from './cinData';
 import { normalizeInput, parseIdentifier } from './cinParser';
 
 const REF_YEAR = 2026;
@@ -335,5 +340,59 @@ describe('parseIdentifier — invalid inputs', () => {
     expect(res2.kind).toBe('too_long');
     expect(res2.normalizedLength).toBe(221);
     expect(res2.hint).toContain('L17110MH1973PLC019786');
+  });
+});
+
+describe('sample pools & pickRandomSample', () => {
+  it('every sample in the valid pools parses cleanly', () => {
+    for (const sample of SAMPLE_IDENTIFIERS) {
+      expect(sample.pool.length).toBeGreaterThanOrEqual(5);
+      for (const entry of sample.pool) {
+        const res = parseIdentifier(entry, REF_YEAR);
+        if (sample.id === 'valid-llpin') {
+          expect(res.status, entry).toBe('valid_llpin');
+        } else {
+          expect(res.status, entry).toBe('valid_cin');
+        }
+      }
+    }
+  });
+
+  it('every sample in the invalid pools fails with the expected category', () => {
+    for (const sample of ERROR_SAMPLE_IDENTIFIERS) {
+      expect(sample.pool.length).toBeGreaterThanOrEqual(3);
+      for (const entry of sample.pool) {
+        const res = parseIdentifier(entry, REF_YEAR);
+        expect(res.status, entry).toBe('invalid');
+        if (res.status !== 'invalid') continue;
+
+        if (sample.id === 'wrong-state') {
+          expect(res.kind).toBe('cin_segment_error');
+          expect(res.errors.map((e) => e.key)).toContain('stateCode');
+        } else if (sample.id === 'wrong-type-pvt') {
+          expect(res.kind).toBe('cin_segment_error');
+          expect(res.errors.map((e) => e.key)).toContain('companyType');
+        } else if (sample.id === 'future-year') {
+          expect(res.kind).toBe('cin_segment_error');
+          expect(res.errors.map((e) => e.key)).toContain('incorporationYear');
+        } else if (sample.id === 'multi-error') {
+          expect(res.kind).toBe('cin_segment_error');
+          expect(res.errors.length).toBeGreaterThanOrEqual(5);
+        } else if (sample.id === 'too-long') {
+          expect(res.kind).toBe('too_long');
+          expect(res.normalizedLength).toBeGreaterThanOrEqual(60);
+        }
+      }
+    }
+  });
+
+  it('pickRandomSample avoids repeating the current value back-to-back', () => {
+    const pool = ['AAA-1234', 'AAB-9876', '  aae - 2468  '];
+    for (let i = 0; i < 30; i++) {
+      expect(pickRandomSample(pool, 'AAA-1234')).not.toBe('AAA-1234');
+      expect(pickRandomSample(pool, 'aae - 2468').trim().toUpperCase()).not.toBe(
+        'AAE - 2468'
+      );
+    }
   });
 });

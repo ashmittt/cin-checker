@@ -82,6 +82,7 @@ export interface SampleIdentifier {
   id: string;
   label: string;
   value: string;
+  pool: string[];
   description?: string;
   variant: 'valid' | 'invalid';
 }

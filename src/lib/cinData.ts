@@ -263,18 +263,42 @@ export const SAMPLE_IDENTIFIERS: SampleIdentifier[] = [
     id: 'listed-cin',
     label: 'Valid Listed CIN',
     value: 'L17110MH1973PLC019786',
+    pool: [
+      'L17110MH1973PLC019786', // MH · Textiles · 1973
+      'L85110KA1981PLC013115', // KA · Education & Healthcare · 1981
+      'L64200DL1988PLC031050', // DL · Financial Services · 1988
+      'L29100TN1995PLC032418', // TN · Machinery · 1995
+      'L24100GJ2004PLC044219', // GJ · Chemicals · 2004
+      'L62011WB2012PLC179402', // WB · IT & Software · 2012
+    ],
     variant: 'valid',
   },
   {
     id: 'unlisted-cin',
     label: 'Valid Unlisted CIN',
     value: 'U62013MH2023PTC411571',
+    pool: [
+      'U62013MH2023PTC411571', // MH · FileSure public CIN · PTC
+      'U74999DL2021OPC381204', // DL · One Person Company · OPC
+      'U85300TS2019NPL134562', // TS (legacy) · Section 8 · NPL
+      'U40100LA2020GOI005112', // LA · Govt of India · GOI
+      'U45200KA2017SGC102348', // KA · State Govt · SGC
+      'U65990TG2022FTC164209', // TG · Foreign Subsidiary · FTC
+    ],
     variant: 'valid',
   },
   {
     id: 'valid-llpin',
     label: 'Valid LLPIN',
     value: 'AAA-1234',
+    pool: [
+      'AAA-1234',
+      'AAB-9876',
+      'AAC-0456',
+      'AAD-7890',
+      'AAE2468', // Without hyphen (auto-normalized)
+      '  aaf - 1357  ', // Lowercase + extra spaces (auto-normalized)
+    ],
     variant: 'valid',
   },
 ];
@@ -284,27 +308,51 @@ export const ERROR_SAMPLE_IDENTIFIERS: SampleIdentifier[] = [
     id: 'wrong-state',
     label: 'Wrong State Code',
     value: 'L17110ZZ1973PLC019786',
-    description: 'Unknown 2-letter state code "ZZ".',
+    pool: [
+      'L17110ZZ1973PLC019786',
+      'U62013QQ2023PTC411571',
+      'U74999XX2019PTC012345',
+      'L45200AB2005PLC098765',
+    ],
+    description: 'Unknown 2-letter state code (e.g., "ZZ", "QQ").',
     variant: 'invalid',
   },
   {
     id: 'wrong-type-pvt',
     label: 'Wrong Company Type (PVT)',
     value: 'L17110MH1973PVT019786',
-    description: 'Common typo; MCA uses "PTC" for Private Ltd.',
+    pool: [
+      'L17110MH1973PVT019786',
+      'U62013MH2023LLP411571',
+      'U72900KA2018XYZ082345',
+      'L24100GJ2004INC044219',
+    ],
+    description: 'Invalid code like "PVT", "LLP", or "XYZ".',
     variant: 'invalid',
   },
   {
     id: 'future-year',
-    label: 'Future Year',
+    label: 'Invalid / Future Year',
     value: 'L17110MH2099PLC019786',
-    description: 'Incorporation year exceeds the current year.',
+    pool: [
+      'L17110MH2099PLC019786', // Future
+      'U62013MH2050PTC411571', // Future
+      'U72900KA1800PTC082345', // Pre-1850
+      'L17110MH19X3PLC019786', // Non-numeric
+    ],
+    description: 'Future, pre-1850, or non-numeric incorporation year.',
     variant: 'invalid',
   },
   {
     id: 'multi-error',
     label: 'Multiple Segment Errors',
     value: 'X17A10ZZ2099XYZ01978B',
+    pool: [
+      'X17A10ZZ2099XYZ01978B',
+      'Q62B13QQ2088PVT41157X',
+      'Z45C00XX1799INC01234A',
+      'M85D10AB2045LLP09876C',
+    ],
     description: 'Triggers errors across all 6 CIN segments.',
     variant: 'invalid',
   },
@@ -312,7 +360,33 @@ export const ERROR_SAMPLE_IDENTIFIERS: SampleIdentifier[] = [
     id: 'too-long',
     label: 'Too Long (60+ chars)',
     value: 'L17110MH1973PLC019786EXTRA1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+    pool: [
+      'L17110MH1973PLC019786EXTRA1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+      'U62013MH2023PTC411571PASTEDFROMEMAIL000111222333444555666777888',
+      'INVALIDLONGIDENTIFIER999999999999999999999999999999999999999999',
+      'L17110MH1973PLC019786_TRAILING_NOTES_FROM_MCA_FILING_SHEET_2026_FINAL',
+    ],
     description: 'Exceeds 21 chars; tests safe wrapping & counts.',
     variant: 'invalid',
   },
 ];
+
+/**
+ * Picks a random sample from `pool`, avoiding `currentValue` back-to-back
+ * whenever the pool contains more than one distinct option.
+ */
+export function pickRandomSample(
+  pool: readonly string[],
+  currentValue: string
+): string {
+  if (pool.length === 0) return '';
+  if (pool.length === 1) return pool[0];
+
+  const normalizedCurrent = currentValue.trim().toUpperCase();
+  const candidates = pool.filter(
+    (entry) => entry.trim().toUpperCase() !== normalizedCurrent
+  );
+  const source = candidates.length > 0 ? candidates : pool;
+  const index = Math.floor(Math.random() * source.length);
+  return source[index];
+}
