@@ -1,4 +1,4 @@
-import { Check, CheckCircle2, Copy } from 'lucide-react';
+import { Check, CheckCircle2, Copy, RotateCcw } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState } from 'react';
 import type {
@@ -9,6 +9,7 @@ import type {
 
 interface ResultCardProps {
   result: ValidCinResult | ValidLlpinResult;
+  onCheckAnother: () => void;
 }
 
 async function copyText(text: string): Promise<boolean> {
@@ -37,7 +38,7 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-export function ResultCard({ result }: ResultCardProps) {
+export function ResultCard({ result, onCheckAnother }: ResultCardProps) {
   const [copied, setCopied] = useState(false);
   const [activeSegment, setActiveSegment] = useState<CinSegmentKey | null>(null);
 
@@ -62,20 +63,20 @@ export function ResultCard({ result }: ResultCardProps) {
       exit={{ opacity: 0, y: -6 }}
       transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
       aria-live="polite"
-      className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+      className="overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm dark:border-slate-700 dark:bg-[#111827]"
     >
       {/* Crisp neutral header with compact emerald status badge */}
-      <div className="flex flex-col gap-3 border-b border-slate-100 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <div className="flex flex-col gap-3 border-b border-slate-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:border-slate-800">
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 dark:border-emerald-700/70 dark:bg-emerald-950/60 dark:text-emerald-300">
             <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
             {isCin ? 'Valid CIN' : 'Valid LLPIN'}
           </span>
-          <span className="text-xs text-slate-500">
+          <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
             {isCin ? '6-segment MCA format' : 'MCA XXX-XXXX format'}
           </span>
           {result.wasTrimmedOrUppercased && (
-            <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+            <span className="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
               Auto-normalized
             </span>
           )}
@@ -84,16 +85,16 @@ export function ResultCard({ result }: ResultCardProps) {
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex h-8.5 shrink-0 cursor-pointer items-center justify-center gap-1.5 self-start rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:self-auto"
+          className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 self-start rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:self-auto dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-500 dark:hover:bg-slate-700 dark:focus-visible:outline-brand-400"
         >
           {copied ? (
             <>
-              <Check className="h-3.5 w-3.5 text-emerald-600" />
+              <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
               Copied
             </>
           ) : (
             <>
-              <Copy className="h-3.5 w-3.5 text-slate-500" />
+              <Copy className="h-3.5 w-3.5 text-slate-600 dark:text-slate-300" />
               Copy Code
             </>
           )}
@@ -104,17 +105,17 @@ export function ResultCard({ result }: ResultCardProps) {
         {isCin ? (
           <>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                 Segment Breakdown
               </span>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
                 Hover or tap a segment to inspect
               </span>
             </div>
 
-            {/* Interactive neutral monochrome segment strip */}
+            {/* Interactive neutral segment strip */}
             <div
-              className="mt-2.5 flex flex-wrap gap-1.5"
+              className="mt-3 flex flex-wrap gap-2"
               onMouseLeave={() => setActiveSegment(null)}
             >
               {result.segments.map((seg) => {
@@ -128,18 +129,20 @@ export function ResultCard({ result }: ResultCardProps) {
                     onBlur={() => setActiveSegment(null)}
                     onClick={() => toggleSegment(seg.key)}
                     aria-pressed={isActive}
-                    className={`flex cursor-pointer flex-col items-center rounded-lg border px-2.5 py-2 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:px-3 ${
+                    className={`flex cursor-pointer flex-col items-center rounded-lg border px-3 py-2 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:focus-visible:outline-brand-400 ${
                       isActive
-                        ? 'border-indigo-600 bg-indigo-600 text-white shadow-xs'
-                        : 'border-slate-200 bg-slate-50 text-slate-900 hover:border-slate-300 hover:bg-slate-100'
+                        ? 'border-brand-600 bg-brand-600 text-white shadow-xs dark:border-brand-400 dark:bg-brand-500 dark:text-white'
+                        : 'border-slate-300 bg-slate-50 text-slate-900 hover:border-brand-400 hover:bg-brand-50/60 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100 dark:hover:border-brand-400 dark:hover:bg-slate-800'
                     }`}
                   >
                     <span className="font-mono text-sm font-semibold tracking-wider sm:text-[15px]">
                       {seg.value}
                     </span>
                     <span
-                      className={`mt-0.5 text-[10px] font-medium ${
-                        isActive ? 'text-indigo-100' : 'text-slate-500'
+                      className={`mt-0.5 text-[11px] font-semibold ${
+                        isActive
+                          ? 'text-brand-100'
+                          : 'text-slate-700 dark:text-slate-300'
                       }`}
                     >
                       {seg.shortLabel}
@@ -158,45 +161,45 @@ export function ResultCard({ result }: ResultCardProps) {
                     key={seg.key}
                     onMouseEnter={() => setActiveSegment(seg.key)}
                     onMouseLeave={() => setActiveSegment(null)}
-                    className={`rounded-xl border p-3.5 transition-colors ${
+                    className={`rounded-xl border p-4 transition-colors ${
                       isActive
-                        ? 'border-indigo-400 bg-indigo-50/30 ring-2 ring-indigo-500/10'
-                        : 'border-slate-200/80 bg-white'
+                        ? 'border-brand-500 bg-brand-50/50 ring-2 ring-brand-500/15 dark:border-brand-400 dark:bg-brand-600/15 dark:ring-brand-400/20'
+                        : 'border-slate-300/90 bg-white dark:border-slate-700 dark:bg-[#0F172A]/60'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <span className="text-xs font-medium text-slate-500">
+                      <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         {seg.label}
                       </span>
                       <span
                         className={`shrink-0 rounded-md border px-2 py-0.5 font-mono text-xs font-semibold ${
                           isActive
-                            ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
-                            : 'border-slate-200 bg-slate-50 text-slate-900'
+                            ? 'border-brand-300 bg-brand-50 text-brand-800 dark:border-brand-400/60 dark:bg-brand-600/25 dark:text-brand-200'
+                            : 'border-slate-300 bg-slate-50 text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100'
                         }`}
                       >
                         {seg.value}
                       </span>
                     </div>
 
-                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-semibold text-slate-900">
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <p className="text-[15px] font-semibold text-slate-900 dark:text-white">
                         {seg.decoded}
                       </p>
                       {seg.meta && (
-                        <span className="inline-flex items-center rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 tabular-nums">
+                        <span className="inline-flex items-center rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-800 tabular-nums dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
                           {seg.meta}
                         </span>
                       )}
                     </div>
 
                     {seg.description && (
-                      <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                      <p className="mt-1.5 text-[13px] leading-relaxed text-slate-700 dark:text-slate-300">
                         {seg.description}
                       </p>
                     )}
                     {seg.note && (
-                      <p className="mt-1 text-[11px] font-medium text-slate-600">
+                      <p className="mt-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
                         {seg.note}
                       </p>
                     )}
@@ -207,72 +210,72 @@ export function ResultCard({ result }: ResultCardProps) {
           </>
         ) : (
           <>
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
               Normalized Identifier
             </span>
 
-            <div className="mt-2.5 flex flex-wrap items-center gap-2">
-              <div className="flex flex-col items-center rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-slate-900">
+            <div className="mt-3 flex flex-wrap items-center gap-2.5">
+              <div className="flex flex-col items-center rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
                 <span className="font-mono text-base font-semibold tracking-wider sm:text-lg">
                   {result.prefix}
                 </span>
-                <span className="mt-0.5 text-[10px] font-medium text-slate-500">
+                <span className="mt-0.5 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                   3 Letters
                 </span>
               </div>
               <span
                 aria-hidden="true"
-                className="font-mono text-lg font-medium text-slate-300"
+                className="font-mono text-lg font-semibold text-slate-500 dark:text-slate-400"
               >
                 -
               </span>
-              <div className="flex flex-col items-center rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-slate-900">
+              <div className="flex flex-col items-center rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
                 <span className="font-mono text-base font-semibold tracking-wider sm:text-lg">
                   {result.digits}
                 </span>
-                <span className="mt-0.5 text-[10px] font-medium text-slate-500">
+                <span className="mt-0.5 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                   4 Digits
                 </span>
               </div>
             </div>
 
             {result.normalizedSeparatorNote && (
-              <p className="mt-3 text-xs font-medium text-indigo-700">
+              <p className="mt-3 text-xs font-semibold text-brand-700 dark:text-brand-300">
                 {result.normalizedSeparatorNote}
               </p>
             )}
 
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-slate-200/80 bg-white p-3.5">
+              <div className="rounded-xl border border-slate-300/90 bg-white p-4 dark:border-slate-700 dark:bg-[#0F172A]/60">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-xs font-medium text-slate-500">
+                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Alphabetical Prefix
                   </span>
-                  <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-xs font-semibold text-slate-900">
+                  <span className="rounded-md border border-slate-300 bg-slate-50 px-2 py-0.5 font-mono text-xs font-semibold text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
                     {result.prefix}
                   </span>
                 </div>
-                <p className="mt-1.5 text-sm font-semibold text-slate-900">
+                <p className="mt-2 text-[15px] font-semibold text-slate-900 dark:text-white">
                   3-letter series
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                <p className="mt-1.5 text-[13px] leading-relaxed text-slate-700 dark:text-slate-300">
                   Sequential uppercase letters assigned by MCA.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200/80 bg-white p-3.5">
+              <div className="rounded-xl border border-slate-300/90 bg-white p-4 dark:border-slate-700 dark:bg-[#0F172A]/60">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-xs font-medium text-slate-500">
+                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Numeric Serial
                   </span>
-                  <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-xs font-semibold text-slate-900">
+                  <span className="rounded-md border border-slate-300 bg-slate-50 px-2 py-0.5 font-mono text-xs font-semibold text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
                     {result.digits}
                   </span>
                 </div>
-                <p className="mt-1.5 text-sm font-semibold text-slate-900">
+                <p className="mt-2 text-[15px] font-semibold text-slate-900 dark:text-white">
                   4-digit serial
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                <p className="mt-1.5 text-[13px] leading-relaxed text-slate-700 dark:text-slate-300">
                   {result.prefix}
                   {result.digits} and {result.normalized} are equivalent.
                 </p>
@@ -281,9 +284,17 @@ export function ResultCard({ result }: ResultCardProps) {
           </>
         )}
 
-        <p className="mt-5 border-t border-slate-100 pt-3.5 text-[11px] text-slate-400">
-          Syntax verified locally. Check MCA21 for live filing or strike-off status.
-        </p>
+        {/* Clear action to reset and check another code */}
+        <div className="mt-5 flex justify-end border-t border-slate-200 pt-4 dark:border-slate-800">
+          <button
+            type="button"
+            onClick={onCheckAnother}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-brand-500 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-brand-400 dark:hover:bg-brand-600/20 dark:hover:text-brand-200 dark:focus-visible:outline-brand-400"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Check another code
+          </button>
+        </div>
       </div>
     </motion.section>
   );

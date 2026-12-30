@@ -1,11 +1,16 @@
-import { Clock, ShieldCheck, Trash2 } from 'lucide-react';
+import { Clock, Info, Moon, ShieldCheck, Sun, Trash2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { ErrorBreakdown } from './components/ErrorBreakdown';
 import { IdentifierInput } from './components/IdentifierInput';
 import { ResultCard } from './components/ResultCard';
-import { parseIdentifier } from './lib/cinParser';
+import { SAMPLE_IDENTIFIERS } from './lib/cinData';
+import { normalizeInput, parseIdentifier } from './lib/cinParser';
 import type { IdentifierResult, SampleIdentifier } from './types/identifier';
+
+type Theme = 'light' | 'dark';
 
 interface RecentCheckItem {
   value: string;
@@ -13,8 +18,21 @@ interface RecentCheckItem {
   meta?: string;
 }
 
+const THEME_STORAGE_KEY = 'filesure_cin_theme_v1';
 const RECENT_STORAGE_KEY = 'filesure_cin_recent_checks_v1';
 const MAX_RECENT_ITEMS = 5;
+
+function loadInitialTheme(): Theme {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'dark' || saved === 'light') {
+      return saved;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return 'light';
+}
 
 function loadRecentChecks(): RecentCheckItem[] {
   try {
@@ -35,12 +53,52 @@ function loadRecentChecks(): RecentCheckItem[] {
   }
 }
 
+/** Minimal geometric mark echoing FileSure's grid identity */
+function FileSureMark() {
+  return (
+    <svg
+      width="26"
+      height="26"
+      viewBox="0 0 26 26"
+      fill="none"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <rect
+        width="26"
+        height="26"
+        rx="6"
+        className="fill-brand-600 dark:fill-brand-500"
+      />
+      <rect x="6" y="6" width="4" height="4" rx="1" fill="white" />
+      <rect x="12" y="6" width="8" height="4" rx="1" fill="white" fillOpacity="0.9" />
+      <rect x="6" y="12" width="4" height="8" rx="1" fill="white" fillOpacity="0.9" />
+      <rect x="12" y="12" width="5" height="3.5" rx="0.8" fill="white" />
+    </svg>
+  );
+}
+
 export function App() {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [theme, setTheme] = useState<Theme>(() => loadInitialTheme());
   const [inputValue, setInputValue] = useState('');
   const [result, setResult] = useState<IdentifierResult | null>(null);
   const [recentChecks, setRecentChecks] = useState<RecentCheckItem[]>(() =>
     loadRecentChecks()
   );
+
+  // Sync `.dark` class before paint and persist preference
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+  }, [theme]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage quota or privacy-mode restrictions
+    }
+  }, [theme]);
 
   useEffect(() => {
     try {
@@ -52,6 +110,67 @@ export function App() {
       // Ignore storage quota or privacy-mode restrictions
     }
   }, [recentChecks]);
+
+  const handleToggleTheme = (event: MouseEvent<HTMLButtonElement>) => {
+    const nextTheme: Theme = theme === 'light' ? 'dark' : 'light';
+
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    const doc = document as Document & {
+      startViewTransition?: (callback: () => void) => {
+        ready: Promise<void>;
+      };
+    };
+
+    if (!doc.startViewTransition || prefersReducedMotion) {
+      setTheme(nextTheme);
+      return;
+    }
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x =
+      event.clientX > 0 && event.clientY > 0
+        ? event.clientX
+        : rect.left + rect.width / 2;
+    const y =
+      event.clientX > 0 && event.clientY > 0
+        ? event.clientY
+        : rect.top + rect.height / 2;
+
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    const transition = doc.startViewTransition(() => {
+      flushSync(() => {
+        document.documentElement.classList.toggle('dark', nextTheme === 'dark');
+        setTheme(nextTheme);
+      });
+    });
+
+    transition.ready
+      .then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 420,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            pseudoElement: '::view-transition-new(root)',
+          }
+        );
+      })
+      .catch(() => {
+        // Ignore aborted transition animations
+      });
+  };
 
   const recordRecentCheck = (parsed: IdentifierResult) => {
     if (parsed.status === 'invalid') return;
@@ -68,10 +187,12 @@ export function App() {
             kind: 'LLPIN',
           };
 
-    setRecentChecks((prev) => [
-      entry,
-      ...prev.filter((item) => item.value !== entry.value),
-    ].slice(0, MAX_RECENT_ITEMS));
+    setRecentChecks((prev) =>
+      [entry, ...prev.filter((item) => item.value !== entry.value)].slice(
+        0,
+        MAX_RECENT_ITEMS
+      )
+    );
   };
 
   const runCheck = (raw: string) => {
@@ -90,6 +211,16 @@ export function App() {
   const handleClear = () => {
     setInputValue('');
     setResult(null);
+    inputRef.current?.focus();
+  };
+
+  const handleCheckAnother = () => {
+    setInputValue('');
+    setResult(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.setTimeout(() => {
+      inputRef.current?.focus();
+    }, 60);
   };
 
   const handleSelectSample = (sample: SampleIdentifier) => {
@@ -106,53 +237,93 @@ export function App() {
     setRecentChecks([]);
   };
 
+  const normalizedInput = normalizeInput(inputValue);
+  const activeSampleValue =
+    SAMPLE_IDENTIFIERS.find((s) => s.value === normalizedInput)?.value ?? null;
+
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAFAFA] text-slate-900">
+    <div className="relative flex min-h-screen flex-col bg-[#F8FAFC] text-slate-900 dark:bg-[#0B0F19] dark:text-slate-100">
+      {/* Subtle FileSure + grid & ambient wash behind header/input */}
+      <div
+        aria-hidden="true"
+        className="hero-ambient-wash pointer-events-none absolute inset-x-0 top-0 h-[430px]"
+      />
+      <div
+        aria-hidden="true"
+        className="hero-plus-grid pointer-events-none absolute inset-x-0 top-0 h-[430px]"
+      />
+
       {/* Minimal authoritative top bar */}
-      <header className="border-b border-slate-200/80 bg-white/90 backdrop-blur-xs">
-        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-xs font-bold tracking-tight text-white">
-              FS
-            </div>
+      <header className="relative z-10 border-b border-slate-200/80 bg-white/80 backdrop-blur-xs dark:border-slate-800/80 dark:bg-[#0B0F19]/80">
+        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <FileSureMark />
             <div className="flex items-baseline gap-1.5">
-              <span className="text-[15px] font-semibold tracking-tight text-slate-900">
+              <span className="text-[15px] font-bold tracking-tight text-slate-900 dark:text-white">
                 FileSure
               </span>
-              <span className="hidden text-xs font-medium text-slate-300 sm:inline">
+              <span className="hidden text-xs font-medium text-slate-400 sm:inline dark:text-slate-600">
                 /
               </span>
-              <span className="hidden text-xs font-medium text-slate-500 sm:inline">
+              <span className="hidden text-xs font-medium text-slate-700 sm:inline dark:text-slate-300">
                 CIN &amp; LLPIN Checker
               </span>
             </div>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-            Client-side only
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white/90 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <span className="hidden sm:inline">Client-side only</span>
+              <span className="sm:hidden">Local</span>
+            </span>
+
+            <button
+              type="button"
+              onClick={handleToggleTheme}
+              aria-label={
+                theme === 'light'
+                  ? 'Switch to dark mode'
+                  : 'Switch to light mode'
+              }
+              title={
+                theme === 'light'
+                  ? 'Switch to dark mode'
+                  : 'Switch to light mode'
+              }
+              className="inline-flex h-8.5 w-8.5 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-500 dark:hover:bg-slate-700 dark:hover:text-white dark:focus-visible:outline-brand-400"
+            >
+              {theme === 'light' ? (
+                <Moon className="h-4 w-4" />
+              ) : (
+                <Sun className="h-4 w-4" />
+              )}
+            </button>
+          </div>
         </div>
       </header>
 
       {/* Main workspace */}
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6 sm:py-16">
+      <main className="relative z-10 mx-auto w-full max-w-3xl flex-1 px-4 py-9 sm:px-6 sm:py-14">
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
         >
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            CIN &amp; LLPIN Checker
+          <h1 className="text-3xl font-bold tracking-[-0.03em] text-slate-900 sm:text-4xl dark:text-white">
+            CIN &amp; LLPIN{' '}
+            <span className="text-brand-600 dark:text-brand-400">Checker.</span>
           </h1>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-[15px]">
+          <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-slate-700 sm:text-[15px] dark:text-slate-300">
             Decode Indian CINs and LLPINs locally—built for CAs, lawyers, and founders.
           </p>
         </motion.div>
 
         <div className="mt-7 sm:mt-8">
           <IdentifierInput
+            inputRef={inputRef}
             value={inputValue}
+            activeSampleValue={activeSampleValue}
             onChange={handleChange}
             onSubmit={runCheck}
             onClear={handleClear}
@@ -168,10 +339,10 @@ export function App() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.16 }}
-              className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-200/70 pt-3.5"
+              className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-4 dark:border-slate-800"
             >
-              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400">
-                <Clock className="h-3 w-3" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <Clock className="h-3.5 w-3.5 text-slate-600 dark:text-slate-400" />
                 Recent:
               </span>
               {recentChecks.map((item) => (
@@ -179,13 +350,13 @@ export function App() {
                   key={item.value}
                   type="button"
                   onClick={() => handleSelectRecent(item.value)}
-                  className="inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] text-slate-700 transition-colors hover:border-indigo-300 hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                  className="inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 transition-colors hover:border-brand-500 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-700 dark:bg-[#111827] dark:text-slate-200 dark:hover:border-brand-400 dark:hover:text-brand-200 dark:focus-visible:outline-brand-400"
                 >
                   <span className="truncate font-mono font-medium">
                     {item.value}
                   </span>
                   {item.meta && (
-                    <span className="shrink-0 text-[10px] text-slate-400">
+                    <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                       {item.meta}
                     </span>
                   )}
@@ -195,9 +366,9 @@ export function App() {
                 type="button"
                 onClick={handleClearRecent}
                 aria-label="Clear recent checks"
-                className="ml-auto inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                className="ml-auto inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200/70 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:outline-brand-400"
               >
-                <Trash2 className="h-3 w-3" />
+                <Trash2 className="h-3.5 w-3.5" />
                 Clear
               </button>
             </motion.div>
@@ -213,12 +384,12 @@ export function App() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.14 }}
-                className="rounded-2xl border border-dashed border-slate-200 bg-white/70 px-5 py-7 text-center sm:px-6"
+                className="rounded-2xl border border-dashed border-slate-300 bg-white/90 px-5 py-7 text-center sm:px-6 dark:border-slate-700 dark:bg-[#111827]/80"
               >
-                <p className="text-sm font-medium text-slate-700">
+                <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                   Enter a CIN or LLPIN above to inspect its structure
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                   Spaces and lowercase letters are normalized automatically.
                 </p>
               </motion.div>
@@ -231,19 +402,34 @@ export function App() {
               <ResultCard
                 key={`valid-${result.status}-${result.normalized}`}
                 result={result}
+                onCheckAnother={handleCheckAnother}
               />
             )}
           </AnimatePresence>
         </div>
       </main>
 
-      {/* Minimal footer */}
-      <footer className="border-t border-slate-200/70 bg-white">
-        <div className="mx-auto flex max-w-3xl flex-col gap-1.5 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <span>Syntax verified locally. Check MCA21 for live filing status.</span>
-          <span className="font-mono text-[11px] text-slate-400">
-            CIN: 21 chars · LLPIN: XXX-XXXX
-          </span>
+      {/* Single clean footer strip with bordered DISCLAIMER box */}
+      <footer className="relative z-10 border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0B0F19]">
+        <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6">
+          <div className="flex items-start gap-3 rounded-xl border border-slate-300 bg-slate-50/70 px-4 py-3 text-xs leading-relaxed text-slate-700 dark:border-slate-700 dark:bg-[#111827] dark:text-slate-300">
+            <Info
+              aria-hidden="true"
+              className="mt-0.5 h-4 w-4 shrink-0 text-slate-600 dark:text-slate-400"
+            />
+            <p>
+              <strong className="font-semibold text-slate-900 dark:text-white">
+                DISCLAIMER:
+              </strong>{' '}
+              Syntax verified locally in your browser; no data leaves your device. Check MCA21 for live filing or strike-off status.
+            </p>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
+            <span>FileSure CIN &amp; LLPIN Checker</span>
+            <span className="font-mono text-xs text-slate-700 dark:text-slate-300">
+              CIN: 21 chars · LLPIN: XXX-XXXX
+            </span>
+          </div>
         </div>
       </footer>
     </div>

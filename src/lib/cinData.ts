@@ -262,7 +262,7 @@ export const SAMPLE_IDENTIFIERS: SampleIdentifier[] = [
   {
     id: 'unlisted-cin',
     label: 'Valid Unlisted CIN',
-    value: 'U72900KA2015PTC082345',
+    value: 'U62013MH2023PTC411571',
     variant: 'valid',
   },
   {

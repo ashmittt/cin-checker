@@ -1,10 +1,12 @@
 import { Search, X } from 'lucide-react';
-import type { FormEvent } from 'react';
+import type { FormEvent, RefObject } from 'react';
 import { CIN_EXPECTED_LENGTH, SAMPLE_IDENTIFIERS } from '../lib/cinData';
 import type { SampleIdentifier } from '../types/identifier';
 
 interface IdentifierInputProps {
+  inputRef: RefObject<HTMLInputElement | null>;
   value: string;
+  activeSampleValue: string | null;
   onChange: (value: string) => void;
   onSubmit: (value: string) => void;
   onClear: () => void;
@@ -12,7 +14,9 @@ interface IdentifierInputProps {
 }
 
 export function IdentifierInput({
+  inputRef,
   value,
+  activeSampleValue,
   onChange,
   onSubmit,
   onClear,
@@ -29,35 +33,44 @@ export function IdentifierInput({
 
   return (
     <div className="w-full">
+      <label
+        htmlFor="identifier-input"
+        className="mb-2 block text-sm font-semibold text-slate-800 dark:text-slate-100"
+      >
+        Enter a CIN or LLPIN
+      </label>
+
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="rounded-2xl border border-slate-200 bg-white p-2 shadow-sm transition-colors focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-500/10"
+        className="rounded-2xl border border-slate-300 bg-white p-2 shadow-sm transition-colors focus-within:border-brand-600 focus-within:ring-4 focus-within:ring-brand-600/15 dark:border-slate-700 dark:bg-[#111827] dark:focus-within:border-brand-400 dark:focus-within:ring-brand-400/20"
       >
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative flex min-w-0 flex-1 items-center">
             <Search
               aria-hidden="true"
-              className="pointer-events-none ml-3 h-4.5 w-4.5 shrink-0 text-slate-400"
+              className="pointer-events-none ml-3 h-4.5 w-4.5 shrink-0 text-slate-500 dark:text-slate-400"
             />
             <input
+              ref={inputRef}
+              id="identifier-input"
               type="text"
               value={value}
               onChange={(e) => onChange(e.target.value)}
               placeholder="e.g. L17110MH1973PLC019786 or AAA-1234"
-              aria-label="Enter 21-character CIN or LLPIN"
+              aria-describedby="identifier-format-hint"
               autoCapitalize="characters"
               autoCorrect="off"
               autoComplete="off"
               spellCheck={false}
-              className="min-w-0 flex-1 bg-transparent px-3 py-3 font-mono text-[15px] font-medium tracking-wide text-slate-900 placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 focus:outline-none sm:text-base"
+              className="min-w-0 flex-1 bg-transparent px-3 py-3 font-mono text-[15px] font-medium tracking-wide text-slate-900 placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-500 focus:outline-none sm:text-base dark:text-slate-100 dark:placeholder:text-slate-400"
             />
             {value.length > 0 && (
               <button
                 type="button"
                 onClick={onClear}
                 aria-label="Clear input"
-                className="mr-1.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                className="mr-1.5 inline-flex h-8.5 w-8.5 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:outline-brand-400"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -66,7 +79,7 @@ export function IdentifierInput({
 
           <button
             type="submit"
-            className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-indigo-600 px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700 active:bg-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:h-11 sm:px-6"
+            className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-700 active:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:px-6 dark:bg-brand-500 dark:hover:bg-brand-400 dark:active:bg-brand-600 dark:focus-visible:outline-brand-400"
           >
             Check Code
           </button>
@@ -74,52 +87,74 @@ export function IdentifierInput({
       </form>
 
       {/* Live character counter + format hint */}
-      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1 text-xs text-slate-500">
+      <div
+        id="identifier-format-hint"
+        className="mt-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1 text-xs font-medium text-slate-700 dark:text-slate-300"
+      >
         <span>
-          Accepts <strong className="font-medium text-slate-700">CIN</strong> (21 chars) or{' '}
-          <strong className="font-medium text-slate-700">LLPIN</strong> (7–8 chars)
+          Accepts{' '}
+          <strong className="font-semibold text-slate-900 dark:text-white">
+            CIN
+          </strong>{' '}
+          (21 chars) or{' '}
+          <strong className="font-semibold text-slate-900 dark:text-white">
+            LLPIN
+          </strong>{' '}
+          (7–8 chars)
         </span>
         <span
-          className={`tabular-nums font-medium ${
+          className={`tabular-nums font-semibold ${
             isOverLength
-              ? 'text-amber-700'
+              ? 'text-amber-700 dark:text-amber-400'
               : trimmedLength === CIN_EXPECTED_LENGTH
-                ? 'text-emerald-700'
-                : 'text-slate-500'
+                ? 'text-emerald-700 dark:text-emerald-400'
+                : 'text-slate-700 dark:text-slate-300'
           }`}
         >
           {trimmedLength} / {CIN_EXPECTED_LENGTH} chars
           {rawLength !== trimmedLength && (
-            <span className="ml-1 font-normal text-slate-400">
+            <span className="ml-1 font-normal text-slate-600 dark:text-slate-400">
               ({rawLength} raw)
             </span>
           )}
         </span>
       </div>
 
-      {/* One-click sample chips */}
+      {/* Larger, higher-contrast sample chips with active state */}
       <div className="mt-5 flex flex-wrap items-center gap-2">
-        <span className="mr-1 text-xs font-medium text-slate-400">Try sample:</span>
-        {SAMPLE_IDENTIFIERS.map((sample) => (
-          <button
-            key={sample.id}
-            type="button"
-            onClick={() => onSelectSample(sample)}
-            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
-              sample.variant === 'valid'
-                ? 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/60 hover:text-indigo-700'
-                : 'border-slate-200 bg-white text-slate-600 hover:border-rose-300 hover:bg-rose-50/60 hover:text-rose-700'
-            }`}
-          >
-            <span
-              aria-hidden="true"
-              className={`h-1.5 w-1.5 rounded-full ${
-                sample.variant === 'valid' ? 'bg-emerald-500' : 'bg-rose-400'
+        <span className="mr-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
+          Try sample:
+        </span>
+        {SAMPLE_IDENTIFIERS.map((sample) => {
+          const isSelected = activeSampleValue === sample.value;
+          return (
+            <button
+              key={sample.id}
+              type="button"
+              onClick={() => onSelectSample(sample)}
+              aria-pressed={isSelected}
+              className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:focus-visible:outline-brand-400 ${
+                isSelected
+                  ? sample.variant === 'valid'
+                    ? 'border-brand-600 bg-brand-50 text-brand-800 ring-1 ring-brand-600/20 dark:border-brand-400 dark:bg-brand-600/25 dark:text-brand-200 dark:ring-brand-400/25'
+                    : 'border-rose-600 bg-rose-50 text-rose-800 ring-1 ring-rose-600/20 dark:border-rose-400 dark:bg-rose-500/20 dark:text-rose-200 dark:ring-rose-400/25'
+                  : sample.variant === 'valid'
+                    ? 'border-slate-300 bg-white text-slate-800 hover:border-brand-500 hover:bg-brand-50/70 hover:text-brand-800 dark:border-slate-700 dark:bg-[#111827] dark:text-slate-200 dark:hover:border-brand-400 dark:hover:bg-brand-600/15 dark:hover:text-brand-200'
+                    : 'border-slate-300 bg-white text-slate-800 hover:border-rose-500 hover:bg-rose-50/60 hover:text-rose-800 dark:border-slate-700 dark:bg-[#111827] dark:text-slate-200 dark:hover:border-rose-400 dark:hover:bg-rose-500/10 dark:hover:text-rose-200'
               }`}
-            />
-            {sample.label}
-          </button>
-        ))}
+            >
+              <span
+                aria-hidden="true"
+                className={`h-2 w-2 rounded-full ${
+                  sample.variant === 'valid'
+                    ? 'bg-emerald-600 dark:bg-emerald-400'
+                    : 'bg-rose-600 dark:bg-rose-400'
+                }`}
+              />
+              {sample.label}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

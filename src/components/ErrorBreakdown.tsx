@@ -21,15 +21,17 @@ export function ErrorBreakdown({ result }: ErrorBreakdownProps) {
         exit={{ opacity: 0, y: -4 }}
         transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
         aria-live="polite"
-        className="rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-xs sm:px-6"
+        className="rounded-2xl border border-slate-300 bg-white px-4 py-4 shadow-sm sm:px-6 dark:border-slate-700 dark:bg-[#111827]"
       >
         <div className="flex items-start gap-3">
-          <Info className="mt-0.5 h-4.5 w-4.5 shrink-0 text-indigo-600" />
+          <Info className="mt-0.5 h-5 w-5 shrink-0 text-brand-600 dark:text-brand-400" />
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
               {result.summary}
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">{result.hint}</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-slate-700 dark:text-slate-300">
+              {result.hint}
+            </p>
           </div>
         </div>
       </motion.section>
@@ -46,14 +48,14 @@ export function ErrorBreakdown({ result }: ErrorBreakdownProps) {
         exit={{ opacity: 0, y: -6 }}
         transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
         aria-live="polite"
-        className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+        className="overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm dark:border-slate-700 dark:bg-[#111827]"
       >
-        <div className="flex flex-wrap items-center gap-2.5 border-b border-slate-100 px-4 py-4 sm:px-6">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
+        <div className="flex flex-wrap items-center gap-2.5 border-b border-slate-200 px-4 py-4 sm:px-6 dark:border-slate-800">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900 dark:border-amber-700/70 dark:bg-amber-950/60 dark:text-amber-300">
             <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
             Too Long
           </span>
-          <span className="text-xs text-slate-600 tabular-nums">
+          <span className="text-xs font-medium text-slate-700 tabular-nums dark:text-slate-300">
             {result.normalizedLength} trimmed
             {showRawDiff ? ` (${result.rawLength} raw)` : ''} · Expected{' '}
             {CIN_EXPECTED_LENGTH} (CIN) or {LLPIN_MIN_LENGTH}–{LLPIN_MAX_LENGTH} (LLPIN)
@@ -61,17 +63,17 @@ export function ErrorBreakdown({ result }: ErrorBreakdownProps) {
         </div>
 
         <div className="px-4 py-5 sm:px-6">
-          <div className="max-h-28 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <p className="break-all font-mono text-xs leading-relaxed text-slate-700">
-              <span className="rounded bg-amber-200/70 px-0.5 text-slate-900">
+          <div className="max-h-28 overflow-y-auto rounded-xl border border-slate-300 bg-slate-50 p-3 dark:border-slate-700 dark:bg-[#0F172A]">
+            <p className="break-all font-mono text-xs leading-relaxed text-slate-800 dark:text-slate-200">
+              <span className="rounded bg-amber-200/80 px-0.5 text-slate-950 dark:bg-amber-500/30 dark:text-amber-100">
                 {result.normalized.slice(0, CIN_EXPECTED_LENGTH)}
               </span>
-              <span className="text-rose-700">
+              <span className="text-rose-700 dark:text-rose-400">
                 {result.normalized.slice(CIN_EXPECTED_LENGTH)}
               </span>
             </p>
           </div>
-          <p className="mt-3 text-xs leading-relaxed text-slate-600">
+          <p className="mt-3 text-[13px] leading-relaxed text-slate-700 dark:text-slate-300">
             {result.hint}
           </p>
         </div>
@@ -92,42 +94,44 @@ export function ErrorBreakdown({ result }: ErrorBreakdownProps) {
       exit={{ opacity: 0, y: -6 }}
       transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
       aria-live="polite"
-      className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+      className="overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm dark:border-slate-700 dark:bg-[#111827]"
     >
-      <div className="flex flex-wrap items-center gap-2.5 border-b border-slate-100 px-4 py-4 sm:px-6">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700">
+      <div className="flex flex-wrap items-center gap-2.5 border-b border-slate-200 px-4 py-4 sm:px-6 dark:border-slate-800">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-300 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-800 dark:border-rose-700/70 dark:bg-rose-950/60 dark:text-rose-300">
           <AlertCircle className="h-3.5 w-3.5 shrink-0" />
           Invalid Format
         </span>
-        <span className="text-xs text-slate-600">{result.summary}</span>
+        <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+          {result.summary}
+        </span>
       </div>
 
       <div className="px-4 py-5 sm:px-6">
         {hasCinSegments && result.segments && (
           <div className="mb-5">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
               Segment Inspection
             </span>
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
+            <div className="mt-3 flex flex-wrap gap-2">
               {result.segments.map((seg) => (
                 <div
                   key={seg.key}
-                  className={`flex flex-col items-center rounded-lg border px-2.5 py-2 sm:px-3 ${
+                  className={`flex flex-col items-center rounded-lg border px-3 py-2 ${
                     seg.valid
-                      ? 'border-slate-200 bg-slate-50 text-slate-500'
-                      : 'border-rose-300 bg-rose-50 text-rose-800 ring-1 ring-rose-300/60'
+                      ? 'border-slate-300 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300'
+                      : 'border-rose-400 bg-rose-50 text-rose-900 ring-1 ring-rose-400/60 dark:border-rose-500 dark:bg-rose-950/60 dark:text-rose-200 dark:ring-rose-500/40'
                   }`}
                 >
                   <span
                     className={`font-mono text-sm font-semibold tracking-wider sm:text-[15px] ${
                       seg.valid
                         ? ''
-                        : 'underline decoration-rose-500 decoration-2 underline-offset-4'
+                        : 'underline decoration-rose-600 decoration-2 underline-offset-4 dark:decoration-rose-400'
                     }`}
                   >
                     {seg.value}
                   </span>
-                  <span className="mt-0.5 text-[10px] font-medium opacity-80">
+                  <span className="mt-0.5 text-[11px] font-semibold">
                     {seg.shortLabel}
                   </span>
                 </div>
@@ -141,39 +145,41 @@ export function ErrorBreakdown({ result }: ErrorBreakdownProps) {
             {result.errors.map((err) => (
               <li
                 key={`${err.key}-${err.start}`}
-                className="rounded-xl border border-rose-200/80 bg-rose-50/40 p-3.5"
+                className="rounded-xl border border-rose-300/80 bg-rose-50/50 p-4 dark:border-rose-800/70 dark:bg-rose-950/30"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-rose-900">
+                  <span className="text-xs font-semibold text-rose-900 dark:text-rose-200">
                     {err.label}
                   </span>
-                  <span className="rounded-md border border-rose-200 bg-white px-2 py-0.5 font-mono text-xs font-semibold text-rose-700">
+                  <span className="rounded-md border border-rose-300 bg-white px-2 py-0.5 font-mono text-xs font-semibold text-rose-800 dark:border-rose-700 dark:bg-rose-950/70 dark:text-rose-200">
                     {err.value}
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
+                <p className="mt-1.5 text-[13px] leading-relaxed text-slate-800 dark:text-slate-200">
                   {err.reason}
                 </p>
               </li>
             ))}
           </ul>
         ) : (
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
+          <div className="rounded-xl border border-slate-300 bg-slate-50 p-4 dark:border-slate-700 dark:bg-[#0F172A]">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                 Entered Value
               </span>
-              <span className="text-xs font-medium text-slate-500 tabular-nums">
+              <span className="text-xs font-semibold text-slate-700 tabular-nums dark:text-slate-300">
                 {result.normalizedLength} char
                 {result.normalizedLength === 1 ? '' : 's'}
                 {result.rawLength !== result.normalizedLength &&
                   ` (${result.rawLength} raw)`}
               </span>
             </div>
-            <p className="mt-1.5 break-all font-mono text-sm font-medium text-slate-800">
+            <p className="mt-1.5 break-all font-mono text-sm font-semibold text-slate-900 dark:text-slate-100">
               {result.normalized}
             </p>
-            <p className="mt-2 text-xs text-slate-500">{result.hint}</p>
+            <p className="mt-2 text-[13px] leading-relaxed text-slate-700 dark:text-slate-300">
+              {result.hint}
+            </p>
           </div>
         )}
       </div>

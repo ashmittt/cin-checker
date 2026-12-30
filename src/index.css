@@ -1,8 +1,22 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* FileSure warm purple / orchid-violet brand palette */
+  --color-brand-50: #faf4fc;
+  --color-brand-100: #f3e6f8;
+  --color-brand-200: #e5caf0;
+  --color-brand-300: #cf9fe3;
+  --color-brand-400: #b26fd0;
+  --color-brand-500: #9b52c1;
+  --color-brand-600: #8b46b5;
+  --color-brand-700: #75359c;
+  --color-brand-800: #612b82;
+  --color-brand-900: #4d2268;
 }
 
 @layer base {
@@ -13,7 +27,65 @@
 
   body {
     overflow-x: clip;
-    background-color: #fafafa;
+    background-color: #f8fafc;
     color: #0f172a;
+  }
+
+  html.dark body {
+    background-color: #0b0f19;
+    color: #f1f5f9;
+  }
+}
+
+/* Faint + grid texture behind header and input area, fading smoothly down */
+.hero-plus-grid {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M14 10.5v7M10.5 14h7' stroke='%230f172a' stroke-opacity='0.09' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-size: 28px 28px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 42%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 42%, transparent 100%);
+}
+
+html.dark .hero-plus-grid {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M14 10.5v7M10.5 14h7' stroke='%23e2e8f0' stroke-opacity='0.085' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* Subtle top ambient wash echoing filesure.in hero */
+.hero-ambient-wash {
+  background: radial-gradient(
+    ellipse 60% 70% at 88% 0%,
+    rgba(139, 70, 181, 0.12),
+    rgba(139, 70, 181, 0.03) 45%,
+    transparent 75%
+  );
+}
+
+html.dark .hero-ambient-wash {
+  background: radial-gradient(
+    ellipse 60% 70% at 88% 0%,
+    rgba(155, 82, 193, 0.18),
+    rgba(139, 70, 181, 0.05) 45%,
+    transparent 75%
+  );
+}
+
+/* View Transitions API — crisp circular reveal from toggle button origin */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
   }
 }
