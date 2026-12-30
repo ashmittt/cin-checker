@@ -368,7 +368,12 @@ export function App() {
       <div className="relative z-10 flex min-h-screen flex-col bg-transparent text-slate-900 dark:text-slate-100">
 
       {/* Minimal authoritative top bar */}
-      <header className="relative z-10 border-b border-slate-200/80 bg-white/80 backdrop-blur-xs dark:border-slate-800/80 dark:bg-[#0B0F19]/80">
+      <motion.header
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+        className="relative z-10 border-b border-slate-200/80 bg-white/80 backdrop-blur-xs dark:border-slate-800/80 dark:bg-[#0B0F19]/80"
+      >
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-2.5">
             <FileSureMark />
@@ -415,14 +420,14 @@ export function App() {
             </button>
           </div>
         </div>
-      </header>
+      </motion.header>
 
       {/* Main workspace */}
       <main className="relative z-10 mx-auto w-full max-w-3xl flex-1 px-4 py-9 sm:px-6 sm:py-14">
         <motion.div
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.35, delay: 0.03, ease: [0.22, 1, 0.36, 1] }}
           className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
         >
           <div>
@@ -464,12 +469,22 @@ export function App() {
         </motion.div>
 
         {mode === 'compare' ? (
-          <div className="mt-7 sm:mt-8">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-7 sm:mt-8"
+          >
             <CompareView />
-          </div>
+          </motion.div>
         ) : (
         <>
-        <div className="mt-7 sm:mt-8">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-7 sm:mt-8"
+        >
           <IdentifierInput
             inputRef={inputRef}
             value={inputValue}
@@ -481,7 +496,7 @@ export function App() {
             onClear={handleClear}
             onSelectSample={handleSelectSample}
           />
-        </div>
+        </motion.div>
 
         {/* Tidy single-row Recent Checks strip */}
         <AnimatePresence initial={false}>
@@ -529,7 +544,12 @@ export function App() {
           )}
         </AnimatePresence>
 
-        <div className="mt-6">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, delay: 0.13, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-6"
+        >
           <AnimatePresence mode="wait">
             {result === null ? (
               <motion.div
@@ -571,13 +591,18 @@ export function App() {
               />
             )}
           </AnimatePresence>
-        </div>
+        </motion.div>
         </>
         )}
       </main>
 
       {/* Single clean footer strip with bordered DISCLAIMER box */}
-      <footer className="relative z-10 border-t border-slate-200/80 bg-white/85 backdrop-blur-xs dark:border-slate-800/80 dark:bg-[#0B0F19]/85">
+      <motion.footer
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+        className="relative z-10 border-t border-slate-200/80 bg-white/85 backdrop-blur-xs dark:border-slate-800/80 dark:bg-[#0B0F19]/85"
+      >
         <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6">
           <div className="print-disclaimer flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50/85 px-4 py-3.5 text-xs leading-relaxed text-amber-950 shadow-xs dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-100">
             <Info
@@ -598,7 +623,7 @@ export function App() {
             </span>
           </div>
         </div>
-      </footer>
+      </motion.footer>
     </div>
     </MotionConfig>
   );

@@ -271,6 +271,15 @@ html.dark .bg-hairline-grid-lit {
     color-scheme: light !important;
   }
 
+  header,
+  main,
+  footer,
+  main *,
+  footer * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
   .print-hidden {
     display: none !important;
   }
