@@ -44,7 +44,7 @@ export function Footer() {
       transition={{ duration: 0.35, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
       className="relative z-10 mt-16 border-t border-slate-800/80 bg-[#0B0D12] text-slate-300"
     >
-      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
+      <div className="mx-auto max-w-3xl px-4 pt-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-10 sm:pb-10">
         {/* Top row */}
         <div className="print-hidden flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>

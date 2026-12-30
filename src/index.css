@@ -23,11 +23,28 @@
   html {
     font-family: var(--font-sans);
     overflow-x: clip;
+    max-width: 100%;
   }
 
   body {
     overflow-x: clip;
+    max-width: 100%;
   }
+
+  button,
+  [role="tab"],
+  [role="menuitem"] {
+    touch-action: manipulation;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 html,

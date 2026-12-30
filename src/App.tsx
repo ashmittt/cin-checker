@@ -367,7 +367,7 @@ export function App() {
       </div>
 
       {/* All page content sits transparently above the background layer (z-10) */}
-      <div className="relative z-10 flex min-h-screen flex-col bg-transparent text-slate-900 dark:text-slate-100">
+      <div className="relative z-10 flex min-h-screen min-h-[100dvh] max-w-full flex-col overflow-x-clip bg-transparent text-slate-900 dark:text-slate-100">
 
       {/* Minimal authoritative top bar */}
       <motion.header
@@ -376,24 +376,24 @@ export function App() {
         transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
         className="relative z-10 border-b border-slate-200/60 bg-white/70 backdrop-blur-md dark:border-slate-800/60 dark:bg-[#0B0F19]/70"
       >
-        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
+        <div className="mx-auto flex h-15 max-w-3xl items-center justify-between gap-2 px-4 sm:h-14 sm:gap-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
             <FileSureMark />
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-[15px] font-bold tracking-tight text-slate-900 dark:text-white">
+            <div className="flex min-w-0 items-baseline gap-1.5">
+              <span className="truncate text-[15px] font-bold tracking-tight text-slate-900 dark:text-white">
                 FileSure
               </span>
               <span className="hidden text-xs font-medium text-slate-400 sm:inline dark:text-slate-600">
                 /
               </span>
-              <span className="hidden text-xs font-medium text-slate-700 sm:inline dark:text-slate-300">
+              <span className="hidden truncate text-xs font-medium text-slate-700 sm:inline dark:text-slate-300">
                 CIN &amp; LLPIN Checker
               </span>
             </div>
           </div>
 
-          <div className="print-hidden flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white/90 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200">
+          <div className="print-hidden flex shrink-0 items-center gap-2">
+            <span className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-slate-300 bg-white/90 px-2.5 py-1 text-xs font-medium whitespace-nowrap text-slate-700 sm:min-h-0 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
               <span className="hidden sm:inline">Client-side only</span>
               <span className="sm:hidden">Local</span>
@@ -412,7 +412,7 @@ export function App() {
                   ? 'Switch to dark mode'
                   : 'Switch to light mode'
               }
-              className="inline-flex h-8.5 w-8.5 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-500 dark:hover:bg-slate-700 dark:hover:text-white dark:focus-visible:outline-brand-400"
+              className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:h-9 sm:w-9 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-500 dark:hover:bg-slate-700 dark:hover:text-white dark:focus-visible:outline-brand-400"
             >
               {theme === 'light' ? (
                 <Moon className="h-4 w-4" />
@@ -425,15 +425,15 @@ export function App() {
       </motion.header>
 
       {/* Main workspace */}
-      <main className="relative z-10 mx-auto w-full max-w-3xl flex-1 px-4 py-9 sm:px-6 sm:py-14">
+      <main className="relative z-10 mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-14">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, delay: 0.03, ease: [0.22, 1, 0.36, 1] }}
           className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
         >
-          <div>
-            <h1 className="text-3xl font-bold tracking-[-0.03em] text-slate-900 sm:text-4xl dark:text-white">
+          <div className="min-w-0">
+            <h1 className="text-3xl font-bold tracking-[-0.03em] text-slate-900 sm:text-4xl lg:text-5xl dark:text-white">
               CIN &amp; LLPIN{' '}
               <span className="text-brand-600 dark:text-brand-400">Checker.</span>
             </h1>
@@ -457,7 +457,7 @@ export function App() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setMode(tab)}
-                  className={`cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:focus-visible:outline-brand-400 ${
+                  className={`min-h-[44px] cursor-pointer rounded-lg px-4 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:min-h-0 sm:px-3.5 dark:focus-visible:outline-brand-400 ${
                     active
                       ? 'bg-brand-600 text-white shadow-xs dark:bg-brand-500'
                       : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
@@ -514,13 +514,13 @@ export function App() {
                 <Clock className="h-3.5 w-3.5 text-slate-600 dark:text-slate-400" />
                 Recent:
               </span>
-              <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <div className="no-scrollbar flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto">
                 {recentChecks.map((item) => (
                   <button
                     key={item.value}
                     type="button"
                     onClick={() => handleSelectRecent(item.value)}
-                    className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 transition-colors hover:border-brand-500 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-700 dark:bg-[#111827] dark:text-slate-200 dark:hover:border-brand-400 dark:hover:text-brand-200 dark:focus-visible:outline-brand-400"
+                    className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 transition-colors hover:border-brand-500 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:min-h-0 dark:border-slate-700 dark:bg-[#111827] dark:text-slate-200 dark:hover:border-brand-400 dark:hover:text-brand-200 dark:focus-visible:outline-brand-400"
                   >
                     <span className="font-mono font-medium whitespace-nowrap">
                       {item.value}
@@ -537,7 +537,7 @@ export function App() {
                 type="button"
                 onClick={handleClearRecent}
                 aria-label="Clear recent checks"
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200/70 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:outline-brand-400"
+                className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200/70 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:min-h-0 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:outline-brand-400"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 Clear

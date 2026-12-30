@@ -203,14 +203,14 @@ export function FormatReference() {
         </p>
       </div>
 
-      {/* Two-column tabbed layout */}
+      {/* Two-column tabbed layout (horizontal chips on mobile/tablet, sidebar at lg:) */}
       <div className="overflow-hidden rounded-2xl border border-slate-300/90 bg-white shadow-sm dark:border-slate-700 dark:bg-[#111827]">
-        <div className="grid grid-cols-1 md:grid-cols-[248px_1fr]">
-          {/* Left vertical tab list */}
+        <div className="grid grid-cols-1 lg:grid-cols-[248px_1fr]">
+          {/* Horizontal scrollable strip on <lg, vertical sidebar on lg+ */}
           <div
             role="tablist"
             aria-label="CIN and LLPIN segments"
-            className="flex gap-1 overflow-x-auto border-b border-slate-200 p-2 md:flex-col md:overflow-x-visible md:border-r md:border-b-0 md:p-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden dark:border-slate-800"
+            className="no-scrollbar flex flex-row gap-1 overflow-x-auto border-b border-slate-200 p-2 lg:flex-col lg:overflow-x-visible lg:border-r lg:border-b-0 lg:p-2.5 dark:border-slate-800"
           >
             {REF_TABS.map((tab) => {
               const Icon = tab.icon;
@@ -222,7 +222,7 @@ export function FormatReference() {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveId(tab.id)}
-                  className={`relative flex shrink-0 cursor-pointer items-center justify-between gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600 md:w-full dark:focus-visible:outline-brand-400 ${
+                  className={`relative flex min-h-[44px] shrink-0 cursor-pointer items-center justify-between gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600 lg:min-h-0 lg:w-full dark:focus-visible:outline-brand-400 ${
                     isActive
                       ? 'bg-purple-50 text-purple-800 dark:bg-purple-500/15 dark:text-purple-200'
                       : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white'
@@ -231,7 +231,7 @@ export function FormatReference() {
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="hidden md:block absolute top-1.5 bottom-1.5 left-0 w-[3px] rounded-full bg-brand-600 dark:bg-brand-400"
+                      className="hidden lg:block absolute top-1.5 bottom-1.5 left-0 w-[3px] rounded-full bg-brand-600 dark:bg-brand-400"
                     />
                   )}
                   <span className="flex items-center gap-2">

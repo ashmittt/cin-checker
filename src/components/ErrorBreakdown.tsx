@@ -117,11 +117,11 @@ export function ErrorBreakdown({ result }: ErrorBreakdownProps) {
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
               Segment Inspection
             </span>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
               {result.segments.map((seg) => (
-                <div key={seg.key} className="flex flex-col items-center">
+                <div key={seg.key} className="flex min-w-0 flex-col items-center">
                   <div
-                    className={`relative flex flex-col items-center rounded-lg border px-3 py-2 ${
+                    className={`relative flex w-full flex-col items-center rounded-lg border px-2 py-2 ${
                       seg.valid
                         ? 'border-slate-300 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300'
                         : 'border-rose-400 bg-rose-50 text-rose-900 ring-1 ring-rose-400/60 dark:border-rose-500 dark:bg-rose-950/60 dark:text-rose-200 dark:ring-rose-500/40'
@@ -178,7 +178,7 @@ export function ErrorBreakdown({ result }: ErrorBreakdownProps) {
                     {err.value}
                   </span>
                 </div>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-slate-800 dark:text-slate-200">
+                <p className="mt-1.5 min-w-0 text-[13px] leading-relaxed text-slate-800 [overflow-wrap:anywhere] dark:text-slate-200">
                   {err.reason}
                 </p>
               </li>

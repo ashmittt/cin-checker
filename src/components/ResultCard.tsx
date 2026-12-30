@@ -173,7 +173,7 @@ export function ResultCard({
           <button
             type="button"
             onClick={handleCopyCode}
-            className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-500 dark:hover:bg-slate-700 dark:focus-visible:outline-brand-400"
+            className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:min-h-9 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-500 dark:hover:bg-slate-700 dark:focus-visible:outline-brand-400"
           >
             {copiedCode ? (
               <>
@@ -192,7 +192,7 @@ export function ResultCard({
             type="button"
             onClick={handleCopySummary}
             title="Copy formatted summary (Ctrl/Cmd+Shift+C)"
-            className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 transition-colors hover:border-brand-500 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-brand-400 dark:hover:bg-brand-600/20 dark:hover:text-brand-200 dark:focus-visible:outline-brand-400"
+            className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 transition-colors hover:border-brand-500 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:min-h-9 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-brand-400 dark:hover:bg-brand-600/20 dark:hover:text-brand-200 dark:focus-visible:outline-brand-400"
           >
             {copiedSummary ? (
               <>
@@ -212,7 +212,7 @@ export function ResultCard({
             onClick={() => window.print()}
             aria-label="Print or save as PDF"
             title="Print or save as PDF"
-            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-500 dark:hover:bg-slate-700 dark:hover:text-white dark:focus-visible:outline-brand-400"
+            className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:h-9 sm:w-9 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-500 dark:hover:bg-slate-700 dark:hover:text-white dark:focus-visible:outline-brand-400"
           >
             <Printer className="h-3.5 w-3.5" />
           </button>
@@ -233,13 +233,13 @@ export function ResultCard({
 
             {/* Interactive neutral segment strip with char-position indices */}
             <div
-              className="mt-3 flex flex-wrap gap-2"
+              className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6"
               onMouseLeave={() => setActiveSegment(null)}
             >
               {result.segments.map((seg) => {
                 const isActive = activeSegment === seg.key;
                 return (
-                  <div key={seg.key} className="flex flex-col items-center">
+                  <div key={seg.key} className="flex min-w-0 flex-col items-center">
                     <button
                       type="button"
                       onMouseEnter={() => setActiveSegment(seg.key)}
@@ -247,7 +247,7 @@ export function ResultCard({
                       onBlur={() => setActiveSegment(null)}
                       onClick={() => toggleSegment(seg.key)}
                       aria-pressed={isActive}
-                      className={`flex cursor-pointer flex-col items-center rounded-lg border px-3 py-2 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:focus-visible:outline-brand-400 ${
+                      className={`flex min-h-[44px] w-full cursor-pointer flex-col items-center justify-center rounded-lg border px-2 py-2 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:min-h-0 dark:focus-visible:outline-brand-400 ${
                         isActive
                           ? 'border-brand-600 bg-brand-600 text-white shadow-xs dark:border-brand-400 dark:bg-brand-500 dark:text-white'
                           : 'border-slate-300 bg-slate-50 text-slate-900 hover:border-brand-400 hover:bg-brand-50/60 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100 dark:hover:border-brand-400 dark:hover:bg-slate-800'
@@ -275,7 +275,7 @@ export function ResultCard({
             </div>
 
             {/* 2-column decoded detail grid */}
-            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
               {result.segments.map((seg) => {
                 const isActive = activeSegment === seg.key;
                 return (
@@ -284,7 +284,7 @@ export function ResultCard({
                     onMouseEnter={() => setActiveSegment(seg.key)}
                     onMouseLeave={() => setActiveSegment(null)}
                     onPointerMove={updateCardSpotlight}
-                    className={`spotlight-card rounded-xl border p-4 transition-colors ${
+                    className={`spotlight-card min-w-0 rounded-xl border p-4 transition-colors ${
                       isActive
                         ? 'border-brand-500 bg-brand-50/50 ring-2 ring-brand-500/15 dark:border-brand-400 dark:bg-brand-600/15 dark:ring-brand-400/20'
                         : 'border-slate-300/90 bg-white dark:border-slate-700 dark:bg-[#0F172A]/60'
@@ -412,7 +412,7 @@ export function ResultCard({
           <button
             type="button"
             onClick={onCheckAnother}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-brand-500 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-brand-400 dark:hover:bg-brand-600/20 dark:hover:text-brand-200 dark:focus-visible:outline-brand-400"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-brand-500 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:min-h-0 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-brand-400 dark:hover:bg-brand-600/20 dark:hover:text-brand-200 dark:focus-visible:outline-brand-400"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Check another code
