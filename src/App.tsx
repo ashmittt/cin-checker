@@ -95,7 +95,6 @@ const CIN_BLUEPRINT_SLOTS = [
 
 export function App() {
   const inputRef = useRef<HTMLInputElement>(null);
-  const heroLayerRef = useRef<HTMLDivElement>(null);
   const [theme, setTheme] = useState<Theme>(() => loadInitialTheme());
   const [mode, setMode] = useState<Mode>('single');
   const [inputValue, setInputValue] = useState('');
@@ -160,11 +159,10 @@ export function App() {
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, [mode, inputValue, result]);
 
-  // Desktop-only rAF cursor tracking for the hero ambient sheen & + grid (zero React re-renders)
+  // rAF cursor tracking on documentElement (gated only on prefers-reduced-motion)
   useEffect(() => {
-    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (!canHover.matches || reducedMotion.matches) return;
+    if (reducedMotion.matches) return;
 
     let frameId: number | null = null;
     let lastX = 0;
@@ -172,15 +170,11 @@ export function App() {
 
     const flushPosition = () => {
       frameId = null;
-      const layer = heroLayerRef.current;
-      if (!layer) return;
-      layer.style.setProperty('--mouse-x', `${lastX}px`);
-      layer.style.setProperty('--mouse-y', `${lastY}px`);
-      layer.style.setProperty('--cursor-active', '1');
+      document.documentElement.style.setProperty('--mouse-x', `${lastX}px`);
+      document.documentElement.style.setProperty('--mouse-y', `${lastY}px`);
     };
 
     const handlePointerMove = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return;
       lastX = event.clientX;
       lastY = event.clientY;
       if (frameId === null) {
@@ -188,16 +182,10 @@ export function App() {
       }
     };
 
-    const handlePointerLeave = () => {
-      heroLayerRef.current?.style.setProperty('--cursor-active', '0');
-    };
-
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    document.addEventListener('pointerleave', handlePointerLeave);
     return () => {
       if (frameId !== null) window.cancelAnimationFrame(frameId);
       window.removeEventListener('pointermove', handlePointerMove);
-      document.removeEventListener('pointerleave', handlePointerLeave);
     };
   }, []);
 
@@ -365,18 +353,19 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="relative flex min-h-screen flex-col text-slate-900 dark:text-slate-100">
-      {/* Full-viewport 1px hairline grid, calm top wash & desktop cursor highlight */}
+      {/* Dedicated fixed background layer (z-0) spanning full viewport */}
       <div
-        ref={heroLayerRef}
         aria-hidden="true"
-        className="print-hidden pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#FAFAFC] dark:bg-[#0B0F19]"
+        className="print-hidden pointer-events-none fixed inset-0 z-0"
       >
         <div className="bg-ambient-wash absolute inset-0" />
         <div className="bg-hairline-grid absolute inset-0" />
         <div className="bg-cursor-sheen absolute inset-0" />
         <div className="bg-hairline-grid-lit absolute inset-0" />
       </div>
+
+      {/* All page content sits transparently above the background layer (z-10) */}
+      <div className="relative z-10 flex min-h-screen flex-col bg-transparent text-slate-900 dark:text-slate-100">
 
       {/* Minimal authoritative top bar */}
       <header className="relative z-10 border-b border-slate-200/80 bg-white/80 backdrop-blur-xs dark:border-slate-800/80 dark:bg-[#0B0F19]/80">
