@@ -1,0 +1,280 @@
+import { describe, expect, it } from 'vitest';
+import { COMPANY_TYPE_CODES } from './cinData';
+import { normalizeInput, parseIdentifier } from './cinParser';
+
+const REF_YEAR = 2026;
+
+describe('normalizeInput', () => {
+  it('trims leading/trailing whitespace and uppercases input', () => {
+    expect(normalizeInput('  l17110mh1973plc019786  ')).toBe(
+      'L17110MH1973PLC019786'
+    );
+    expect(normalizeInput('\taaa-1234\n')).toBe('AAA-1234');
+  });
+});
+
+describe('parseIdentifier — valid CINs', () => {
+  it('parses a valid Listed CIN into all 6 decoded segments', () => {
+    const result = parseIdentifier('L17110MH1973PLC019786', REF_YEAR);
+    expect(result.status).toBe('valid_cin');
+    if (result.status !== 'valid_cin') return;
+
+    expect(result.normalized).toBe('L17110MH1973PLC019786');
+    expect(result.segments).toHaveLength(6);
+    expect(result.segments[0]).toMatchObject({
+      key: 'listingStatus',
+      value: 'L',
+      decoded: 'Listed',
+      valid: true,
+    });
+    expect(result.segments[1]).toMatchObject({
+      key: 'nicCode',
+      value: '17110',
+      valid: true,
+    });
+    expect(result.segments[2]).toMatchObject({
+      key: 'stateCode',
+      value: 'MH',
+      decoded: 'Maharashtra',
+      valid: true,
+    });
+    expect(result.segments[3]).toMatchObject({
+      key: 'incorporationYear',
+      value: '1973',
+      decoded: '1973',
+      valid: true,
+    });
+    expect(result.segments[4]).toMatchObject({
+      key: 'companyType',
+      value: 'PLC',
+      decoded: 'Public Limited Company',
+      valid: true,
+    });
+    expect(result.segments[5]).toMatchObject({
+      key: 'registrationNumber',
+      value: '019786',
+      valid: true,
+    });
+  });
+
+  it('parses a valid Unlisted CIN with leading/trailing whitespace and lowercase', () => {
+    const raw = '   u72900ka2015ptc082345   ';
+    const result = parseIdentifier(raw, REF_YEAR);
+    expect(result.status).toBe('valid_cin');
+    if (result.status !== 'valid_cin') return;
+
+    expect(result.normalized).toBe('U72900KA2015PTC082345');
+    expect(result.normalizedLength).toBe(21);
+    expect(result.rawLength).toBe(raw.length);
+    expect(result.wasTrimmedOrUppercased).toBe(true);
+    expect(result.segments[0].decoded).toBe('Unlisted');
+    expect(result.segments[2].decoded).toBe('Karnataka');
+    expect(result.segments[4].decoded).toBe('Private Limited Company');
+  });
+
+  it('accepts primary and alternate/legacy state codes (TG/TS, CG/CT, OD/OR, UT/UR, LA, DN, DD)', () => {
+    const codes = [
+      ['TG', 'Telangana'],
+      ['TS', 'Telangana (Alternate / Legacy Code)'],
+      ['CT', 'Chhattisgarh'],
+      ['CG', 'Chhattisgarh (Alternate / Legacy Code)'],
+      ['OR', 'Odisha'],
+      ['OD', 'Odisha (Alternate Code)'],
+      ['UR', 'Uttarakhand'],
+      ['UT', 'Uttarakhand (Legacy Code)'],
+      ['LA', 'Ladakh'],
+      ['DN', 'Dadra and Nagar Haveli'],
+      ['DD', 'Daman and Diu'],
+    ] as const;
+
+    for (const [code, expectedName] of codes) {
+      const res = parseIdentifier(`U72900${code}2020PTC012345`, REF_YEAR);
+      expect(res.status).toBe('valid_cin');
+      if (res.status === 'valid_cin') {
+        expect(res.segments[2].decoded).toBe(expectedName);
+      }
+    }
+  });
+
+  it('accepts all documented official MCA company type codes', () => {
+    for (const code of COMPANY_TYPE_CODES) {
+      const res = parseIdentifier(`U72900MH2020${code}012345`, REF_YEAR);
+      expect(res.status).toBe('valid_cin');
+    }
+  });
+});
+
+describe('parseIdentifier — valid LLPINs', () => {
+  it('parses a valid LLPIN with hyphen', () => {
+    const result = parseIdentifier('AAA-1234', REF_YEAR);
+    expect(result.status).toBe('valid_llpin');
+    if (result.status !== 'valid_llpin') return;
+
+    expect(result.normalized).toBe('AAA-1234');
+    expect(result.prefix).toBe('AAA');
+    expect(result.digits).toBe('1234');
+    expect(result.hadHyphen).toBe(true);
+    expect(result.normalizedSeparatorNote).toBeUndefined();
+  });
+
+  it('parses a valid LLPIN without hyphen and normalizes to XXX-XXXX', () => {
+    const result = parseIdentifier('aab9876', REF_YEAR);
+    expect(result.status).toBe('valid_llpin');
+    if (result.status !== 'valid_llpin') return;
+
+    expect(result.normalized).toBe('AAB-9876');
+    expect(result.hadHyphen).toBe(false);
+    expect(result.wasTrimmedOrUppercased).toBe(true);
+  });
+
+  it('normalizes spaces around hyphen and pasted en/em-dashes in LLPIN', () => {
+    const spaced = parseIdentifier('  aaa - 1234  ', REF_YEAR);
+    expect(spaced.status).toBe('valid_llpin');
+    if (spaced.status === 'valid_llpin') {
+      expect(spaced.normalized).toBe('AAA-1234');
+      expect(spaced.normalizedSeparatorNote).toContain('spaces');
+    }
+
+    const enDash = parseIdentifier('ABC–4567', REF_YEAR);
+    expect(enDash.status).toBe('valid_llpin');
+    if (enDash.status === 'valid_llpin') {
+      expect(enDash.normalized).toBe('ABC-4567');
+      expect(enDash.normalizedSeparatorNote).toContain('dash');
+    }
+
+    const emDash = parseIdentifier('ABC — 4567', REF_YEAR);
+    expect(emDash.status).toBe('valid_llpin');
+    if (emDash.status === 'valid_llpin') {
+      expect(emDash.normalized).toBe('ABC-4567');
+      expect(emDash.normalizedSeparatorNote).toContain('spaces');
+    }
+  });
+});
+
+describe('parseIdentifier — invalid inputs', () => {
+  it('handles empty and whitespace-only input calmly', () => {
+    for (const input of ['', '   ', '\t\n']) {
+      const result = parseIdentifier(input, REF_YEAR);
+      expect(result.status).toBe('invalid');
+      if (result.status === 'invalid') {
+        expect(result.kind).toBe('empty');
+      }
+    }
+  });
+
+  it('flags invalid listing status prefix (not L or U)', () => {
+    const result = parseIdentifier('X17110MH1973PLC019786', REF_YEAR);
+    expect(result.status).toBe('invalid');
+    if (result.status !== 'invalid') return;
+
+    expect(result.kind).toBe('cin_segment_error');
+    expect(result.errors.map((e) => e.key)).toEqual(['listingStatus']);
+  });
+
+  it('flags non-numeric NIC industry code', () => {
+    const result = parseIdentifier('L17A10MH1973PLC019786', REF_YEAR);
+    expect(result.status).toBe('invalid');
+    if (result.status !== 'invalid') return;
+
+    expect(result.errors.map((e) => e.key)).toEqual(['nicCode']);
+  });
+
+  it('flags unknown State/UT code', () => {
+    const result = parseIdentifier('L17110ZZ1973PLC019786', REF_YEAR);
+    expect(result.status).toBe('invalid');
+    if (result.status !== 'invalid') return;
+
+    expect(result.kind).toBe('cin_segment_error');
+    expect(result.errors.map((e) => e.key)).toEqual(['stateCode']);
+    expect(result.errors[0].reason).toContain('ZZ');
+  });
+
+  it('flags invalid, pre-1850, and future incorporation years', () => {
+    const nonNumeric = parseIdentifier('L17110MH19X3PLC019786', REF_YEAR);
+    expect(nonNumeric.status).toBe('invalid');
+    if (nonNumeric.status === 'invalid') {
+      expect(nonNumeric.errors.map((e) => e.key)).toEqual(['incorporationYear']);
+    }
+
+    const tooEarly = parseIdentifier('L17110MH1800PLC019786', REF_YEAR);
+    expect(tooEarly.status).toBe('invalid');
+    if (tooEarly.status === 'invalid') {
+      expect(tooEarly.errors[0].reason).toContain('1850');
+    }
+
+    const future = parseIdentifier('L17110MH2099PLC019786', REF_YEAR);
+    expect(future.status).toBe('invalid');
+    if (future.status === 'invalid') {
+      expect(future.errors[0].reason).toContain('future');
+    }
+  });
+
+  it('flags unknown company type code', () => {
+    const result = parseIdentifier('L17110MH1973XYZ019786', REF_YEAR);
+    expect(result.status).toBe('invalid');
+    if (result.status !== 'invalid') return;
+
+    expect(result.errors.map((e) => e.key)).toEqual(['companyType']);
+    expect(result.errors[0].reason).toContain('XYZ');
+  });
+
+  it('flags non-numeric registration number', () => {
+    const result = parseIdentifier('L17110MH1973PLC01978Z', REF_YEAR);
+    expect(result.status).toBe('invalid');
+    if (result.status !== 'invalid') return;
+
+    expect(result.errors.map((e) => e.key)).toEqual(['registrationNumber']);
+  });
+
+  it('reports multiple simultaneous CIN segment errors', () => {
+    const result = parseIdentifier('X17A10ZZ2099XYZ01978A', REF_YEAR);
+    expect(result.status).toBe('invalid');
+    if (result.status !== 'invalid') return;
+
+    expect(result.errors.map((e) => e.key)).toEqual([
+      'listingStatus',
+      'nicCode',
+      'stateCode',
+      'incorporationYear',
+      'companyType',
+      'registrationNumber',
+    ]);
+  });
+
+  it('flags malformed LLPIN prefix and digits', () => {
+    const badPrefix = parseIdentifier('AB1-1234', REF_YEAR);
+    expect(badPrefix.status).toBe('invalid');
+    if (badPrefix.status === 'invalid') {
+      expect(badPrefix.kind).toBe('llpin_format_error');
+      expect(badPrefix.errors.map((e) => e.key)).toEqual(['prefix']);
+    }
+
+    const badDigits = parseIdentifier('AAA-12A4', REF_YEAR);
+    expect(badDigits.status).toBe('invalid');
+    if (badDigits.status === 'invalid') {
+      expect(badDigits.kind).toBe('llpin_format_error');
+      expect(badDigits.errors.map((e) => e.key)).toEqual(['digits']);
+    }
+  });
+
+  it('handles very long inputs (60+ and 200+ chars) with accurate raw and normalized counts', () => {
+    const longInput = '  ' + 'A'.repeat(65) + '  ';
+    const res = parseIdentifier(longInput, REF_YEAR);
+    expect(res.status).toBe('invalid');
+    if (res.status !== 'invalid') return;
+
+    expect(res.kind).toBe('too_long');
+    expect(res.normalizedLength).toBe(65);
+    expect(res.rawLength).toBe(69);
+    expect(res.summary).toContain('65');
+
+    const extraLong = 'L17110MH1973PLC019786' + '9'.repeat(200);
+    const res2 = parseIdentifier(extraLong, REF_YEAR);
+    expect(res2.status).toBe('invalid');
+    if (res2.status !== 'invalid') return;
+
+    expect(res2.kind).toBe('too_long');
+    expect(res2.normalizedLength).toBe(221);
+    expect(res2.hint).toContain('L17110MH1973PLC019786');
+  });
+});
