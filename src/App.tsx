@@ -1,10 +1,12 @@
-import { Clock, Info, Moon, ShieldCheck, Sun, Trash2 } from 'lucide-react';
+import { Clock, Moon, ShieldCheck, Sun, Trash2 } from 'lucide-react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { CompareView } from './components/CompareView';
 import { ErrorBreakdown } from './components/ErrorBreakdown';
+import { Footer } from './components/Footer';
+import { FormatReference } from './components/FormatReference';
 import { IdentifierInput } from './components/IdentifierInput';
 import { ResultCard } from './components/ResultCard';
 import {
@@ -594,36 +596,11 @@ export function App() {
         </motion.div>
         </>
         )}
+
+        <FormatReference />
       </main>
 
-      {/* Single clean footer strip with bordered DISCLAIMER box */}
-      <motion.footer
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 bg-transparent"
-      >
-        <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6">
-          <div className="print-disclaimer flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50/85 px-4 py-3.5 text-xs leading-relaxed text-amber-950 shadow-xs dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-100">
-            <Info
-              aria-hidden="true"
-              className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400"
-            />
-            <p>
-              <strong className="font-bold tracking-wide text-amber-950 dark:text-amber-200">
-                DISCLAIMER:
-              </strong>{' '}
-              This tool validates code format locally in your browser—no data leaves your device. It does not check live MCA21 filing, active, or strike-off status.
-            </p>
-          </div>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
-            <span>FileSure CIN &amp; LLPIN Checker</span>
-            <span className="font-mono text-xs text-slate-700 dark:text-slate-300">
-              CIN: 21 chars · LLPIN: XXX-XXXX
-            </span>
-          </div>
-        </div>
-      </motion.footer>
+      <Footer />
     </div>
     </MotionConfig>
   );
